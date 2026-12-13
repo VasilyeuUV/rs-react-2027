@@ -1,0 +1,16 @@
+.card {
+  padding: 1rem 1.25rem;
+  border: 1px solid #c4c4c4;
+  border-radius: 10px;
+}
+
+.city {
+  margin: 0 0 0.25rem;
+  font-size: 1.25rem;
+}
+
+.meta {
+  margin: 0;
+  font-size: 0.875rem;
+  opacity: 0.8;
+}

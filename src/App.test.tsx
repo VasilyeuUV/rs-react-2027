@@ -1,11 +1,18 @@
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { App } from './App';
 
-// Smoke test — proves the Vitest + RTL + jsdom + jest-dom setup works.
-// Replace / expand with real behavior tests as you build the app (see TASK.md, Feature 8).
 describe('App', () => {
-  it('renders the starting heading', () => {
+  it('replaces the hint with the weather card after search', async () => {
+    const user = userEvent.setup();
     render(<App />);
-    expect(screen.getByRole('heading', { name: /weather dashboard/iu })).toBeInTheDocument();
+
+    expect(screen.getByText(/enter a city/iu)).toBeInTheDocument();
+
+    await user.type(screen.getByRole('searchbox', { name: /city/iu }), 'Berlin');
+    await user.click(screen.getByRole('button', { name: /search/iu }));
+
+    expect(screen.getByRole('heading', { name: 'Berlin' })).toBeInTheDocument();
+    expect(screen.queryByText(/enter a city/iu)).not.toBeInTheDocument();
   });
 });

@@ -1,0 +1,16 @@
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.empty {
+  margin: 0;
+  font-size: 0.875rem;
+  opacity: 0.8;
+}
