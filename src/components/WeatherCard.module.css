@@ -14,3 +14,8 @@
   font-size: 0.875rem;
   opacity: 0.8;
 }
+
+.temperature {
+  margin: 0 0 0.25rem;
+  font-size: 2rem;
+}

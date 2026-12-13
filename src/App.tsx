@@ -1,23 +1,17 @@
 import { useState } from 'react';
-import type { Units } from './types';
+import type { SearchRequest, Units } from './types';
 import { SearchBar } from './components/SearchBar';
-import { WeatherCard } from './components/WeatherCard';
 import { SavedLocations } from './components/SavedLocations';
+import { WeatherZone } from './components/WeatherZone';
+import { useWeather } from './hooks/useWeather';
 import styles from './App.module.css';
-
-interface LastSearch {
-  city: string;
-  units: Units;
-}
 
 export function App() {
   const [city, setCity] = useState('');
   const [units, setUnits] = useState<Units>('metric');
-  const [lastSearch, setLastSearch] = useState<LastSearch | null>(null);
-
-  const handleSubmit = () => {
-    setLastSearch({ city: city.trim(), units });
-  };
+  const [request, setRequest] = useState<SearchRequest | null>(null);
+  const result = useWeather(request);
+  const displayUnits = request === null ? units : request.units;
 
   return (
     <div className={styles.app}>
@@ -31,16 +25,11 @@ export function App() {
           units={units}
           onCityChange={setCity}
           onUnitsChange={setUnits}
-          onSubmit={handleSubmit}
+          onSubmit={() => setRequest({ city: city.trim(), units })}
         />
 
         <div className={styles.results}>
-          {lastSearch === null ? (
-            <p className={styles.hint}>Enter a city and press Search.</p>
-          ) : (
-            <WeatherCard city={lastSearch.city} units={lastSearch.units} />
-          )}
-
+          <WeatherZone result={result} units={displayUnits} />
           <SavedLocations />
         </div>
       </main>
