@@ -68,4 +68,9 @@ describe('SearchBar', () => {
     await user.type(screen.getByRole('searchbox', { name: /city/iu }), '{Enter}');
     expect(onSubmit).not.toHaveBeenCalled();
   });
+
+  it('enables the button for a prefilled city', () => {
+    setup('Berlin');
+    expect(screen.getByRole('button', { name: /search/iu })).toBeEnabled();
+  });
 });

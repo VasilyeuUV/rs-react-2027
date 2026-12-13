@@ -2,17 +2,79 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { App } from './App';
 
+const fetchMock = vi.fn();
+
+beforeEach(() => {
+  fetchMock.mockReset();
+  vi.stubGlobal('fetch', fetchMock);
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+const geoOk = { results: [{ name: 'Berlin', latitude: 52.52, longitude: 13.41 }] };
+const forecastOk = { current: { temperature_2m: 21.3, weather_code: 3 } };
+
+function mockSuccess() {
+  fetchMock
+    .mockResolvedValueOnce({ ok: true, json: () => Promise.resolve(geoOk) })
+    .mockResolvedValueOnce({ ok: true, json: () => Promise.resolve(forecastOk) });
+}
+
 describe('App', () => {
-  it('replaces the hint with the weather card after search', async () => {
-    const user = userEvent.setup();
+  it('shows the hint before the first search', () => {
     render(<App />);
 
     expect(screen.getByText(/enter a city/iu)).toBeInTheDocument();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('replaces the hint with the weather card after search', async () => {
+    const user = userEvent.setup();
+    mockSuccess();
+    render(<App />);
 
     await user.type(screen.getByRole('searchbox', { name: /city/iu }), 'Berlin');
     await user.click(screen.getByRole('button', { name: /search/iu }));
 
-    expect(screen.getByRole('heading', { name: 'Berlin' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Berlin' })).toBeInTheDocument();
     expect(screen.queryByText(/enter a city/iu)).not.toBeInTheDocument();
+  });
+
+  it('sends the selected units to the card', async () => {
+    const user = userEvent.setup();
+    mockSuccess();
+    render(<App />);
+
+    await user.selectOptions(screen.getByRole('combobox', { name: /units/iu }), 'imperial');
+    await user.type(screen.getByRole('searchbox', { name: /city/iu }), 'Berlin');
+    await user.click(screen.getByRole('button', { name: /search/iu }));
+
+    expect(await screen.findByText(/21\s°F/u)).toBeInTheDocument();
+  });
+});
+
+describe('App states', () => {
+  it('shows the error message when the city is not found', async () => {
+    const user = userEvent.setup();
+    fetchMock.mockResolvedValueOnce({ ok: true, json: () => Promise.resolve({}) });
+    render(<App />);
+
+    await user.type(screen.getByRole('searchbox', { name: /city/iu }), 'Nowhere');
+    await user.click(screen.getByRole('button', { name: /search/iu }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('City not found');
+  });
+
+  it('shows the loading message while the request is pending', async () => {
+    const user = userEvent.setup();
+    fetchMock.mockImplementation(() => new Promise(() => {}));
+    render(<App />);
+
+    await user.type(screen.getByRole('searchbox', { name: /city/iu }), 'Berlin');
+    await user.click(screen.getByRole('button', { name: /search/iu }));
+
+    expect(await screen.findByText(/loading/iu)).toBeInTheDocument();
   });
 });

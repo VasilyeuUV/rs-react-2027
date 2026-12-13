@@ -2,16 +2,22 @@ import { render, screen } from '@testing-library/react';
 import { WeatherCard } from './WeatherCard';
 
 describe('WeatherCard', () => {
-  it('renders the city name and the metric unit', () => {
-    render(<WeatherCard city="Berlin" units="metric" />);
+  it('renders the city and the rounded metric temperature', () => {
+    render(<WeatherCard city="Berlin" units="metric" tempC={21.3} code={3} />);
 
     expect(screen.getByRole('heading', { name: 'Berlin' })).toBeInTheDocument();
-    expect(screen.getByText(/°C/u)).toBeInTheDocument();
+    expect(screen.getByText(/21\s°C/u)).toBeInTheDocument();
   });
 
-  it('shows the temperature unit for the selected system', () => {
-    render(<WeatherCard city="Berlin" units="imperial" />);
+  it('converts the stored celsius value to fahrenheit', () => {
+    render(<WeatherCard city="Berlin" units="imperial" tempC={21.3} code={3} />);
 
-    expect(screen.getByText(/°F/u)).toBeInTheDocument();
+    expect(screen.getByText(/70\s°F/u)).toBeInTheDocument();
+  });
+
+  it('describes the weather code', () => {
+    render(<WeatherCard city="Berlin" units="metric" tempC={21.3} code={3} />);
+
+    expect(screen.getByText(/overcast/iu)).toBeInTheDocument();
   });
 });
