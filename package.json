@@ -17,7 +17,9 @@
     "verify:harness": "node scripts/verify-harness.mjs",
     "instructions:sync": "node scripts/sync-instructions.mjs",
     "prepare": "husky",
-    "preinstall": "npx only-allow pnpm"
+    "preinstall": "npx only-allow pnpm",
+    "typecheck": "tsc --noEmit",
+    "check": "pnpm lint && pnpm format && pnpm typecheck && pnpm test"
   },
   "dependencies": {
     "react": "^19.3.0",
