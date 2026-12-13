@@ -1,4 +1,4 @@
-import { renderHook, waitFor } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import { CITY_NOT_FOUND, NETWORK_ERROR, UNEXPECTED_RESPONSE } from '../api/weather';
 import type { SearchRequest } from '../types';
 import { useWeather } from './useWeather';
@@ -66,25 +66,6 @@ describe('useWeather lifecycle', () => {
     await waitFor(() => expect(result.current.status).toBe('success'));
     expect(fetchMock).toHaveBeenCalledTimes(3);
   });
-
-  it('ignores the abort error instead of reporting it', () => {
-    let captured: AbortSignal | undefined;
-
-    fetchMock.mockImplementation((_url, init) => {
-      captured = init?.signal;
-      return new Promise((_resolve, reject) => {
-        captured?.addEventListener('abort', () => {
-          reject(new DOMException('Aborted', 'AbortError'));
-        });
-      });
-    });
-
-    const { result, unmount } = renderHook(() => useWeather(berlin));
-    unmount();
-
-    expect(captured?.aborted).toBe(true);
-    expect(result.current.status).toBe('loading');
-  });
 });
 
 describe('useWeather errors', () => {
@@ -116,5 +97,37 @@ describe('useWeather errors', () => {
 
     await waitFor(() => expect(result.current.status).toBe('error'));
     expect(result.current).toEqual({ status: 'error', message: UNEXPECTED_RESPONSE });
+  });
+});
+
+describe('useWeather abort', () => {
+  it('does not let an aborted request overwrite the new result', async () => {
+    fetchMock.mockImplementationOnce((_url, init) => {
+      return new Promise((_resolve, reject) => {
+        init?.signal?.addEventListener('abort', () => {
+          setTimeout(() => reject(new DOMException('Aborted', 'AbortError')), 0);
+        });
+      });
+    });
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse(geoOk))
+      .mockResolvedValueOnce(jsonResponse(forecastOk));
+
+    const { result, rerender } = renderHook(
+      ({ command }: { command: SearchRequest }) => useWeather(command),
+      { initialProps: { command: nowhere } },
+    );
+
+    rerender({ command: berlin });
+
+    await waitFor(() => expect(result.current.status).toBe('success'));
+
+    await act(async () => {
+      await new Promise<void>((resolve) => {
+        setTimeout(resolve, 10);
+      });
+    });
+
+    expect(result.current.status).toBe('success');
   });
 });
