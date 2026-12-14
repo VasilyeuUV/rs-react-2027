@@ -40,6 +40,7 @@ export default defineConfig({
         '**/*.config.*',
         '**/*.test.{ts,tsx}',
         '**/*.css',
+        '**/test-utils/**',
       ],
     },
   },

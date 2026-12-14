@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { App } from './App';
 
@@ -76,5 +76,49 @@ describe('App states', () => {
     await user.click(screen.getByRole('button', { name: /search/iu }));
 
     expect(await screen.findByText(/loading/iu)).toBeInTheDocument();
+  });
+});
+
+describe('App saved locations', () => {
+  it('saves the current weather and disables the save button', async () => {
+    const user = userEvent.setup();
+    mockSuccess();
+    render(<App />);
+
+    await user.type(screen.getByRole('searchbox', { name: /city/iu }), 'Berlin');
+    await user.click(screen.getByRole('button', { name: /search/iu }));
+    await user.click(await screen.findByRole('button', { name: /^save$/iu }));
+
+    expect(screen.getByRole('button', { name: /saved/iu })).toBeDisabled();
+
+    const list = within(screen.getByRole('region', { name: /saved locations/iu }));
+    expect(list.getByRole('heading', { name: 'Berlin' })).toBeInTheDocument();
+  });
+
+  it('removes a saved location', async () => {
+    const user = userEvent.setup();
+    mockSuccess();
+    render(<App />);
+
+    await user.type(screen.getByRole('searchbox', { name: /city/iu }), 'Berlin');
+    await user.click(screen.getByRole('button', { name: /search/iu }));
+    await user.click(await screen.findByRole('button', { name: /^save$/iu }));
+    await user.click(screen.getByRole('button', { name: /remove berlin/iu }));
+
+    expect(screen.getByText(/no saved locations yet/iu)).toBeInTheDocument();
+  });
+
+  it('keeps the units of the request when saving', async () => {
+    const user = userEvent.setup();
+    mockSuccess();
+    render(<App />);
+
+    await user.selectOptions(screen.getByRole('combobox', { name: /units/iu }), 'imperial');
+    await user.type(screen.getByRole('searchbox', { name: /city/iu }), 'Berlin');
+    await user.click(screen.getByRole('button', { name: /search/iu }));
+    await user.click(await screen.findByRole('button', { name: /^save$/iu }));
+
+    const list = within(screen.getByRole('region', { name: /saved locations/iu }));
+    expect(list.getByText(/21\s°F/u)).toBeInTheDocument();
   });
 });
