@@ -1,4 +1,5 @@
 import { toCelsius } from '../lib/temperature';
+import { isRecord } from '../lib/isRecord';
 import type { CurrentWeather, Units } from '../types';
 
 type Conditions = { tempC: number; code: number };
@@ -18,10 +19,6 @@ interface Place {
   name: string;
   latitude: number;
   longitude: number;
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null;
 }
 
 function parsePlace(payload: unknown): Place | null {

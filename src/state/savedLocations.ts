@@ -1,3 +1,4 @@
+import { isRecord } from '../lib/isRecord';
 import type { SavedLocation, Units, Weather } from '../types';
 
 export type SavedLocationsAction =
@@ -76,10 +77,6 @@ interface StoredLocation {
   longitude: number;
   units: Units;
   weather?: Weather;
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null;
 }
 
 function isWeather(value: unknown): value is Weather {
