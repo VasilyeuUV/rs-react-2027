@@ -1,0 +1,43 @@
+.name {
+  font-weight: 600;
+}
+
+.error {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.8rem;
+  color: #b91c1c;
+}
+
+.temperature {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.updating {
+  display: block;
+  font-size: 0.75rem;
+  color: #64748b;
+}
+
+.condition {
+  color: #475569;
+}
+
+.actions {
+  display: flex;
+  gap: 0.35rem;
+  justify-content: flex-end;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  white-space: nowrap;
+  border: 0;
+  clip-path: inset(50%);
+}
