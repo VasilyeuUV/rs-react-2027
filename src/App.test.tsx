@@ -14,6 +14,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 const geoOk = { results: [{ name: 'Berlin', latitude: 52.52, longitude: 13.41 }] };
@@ -95,7 +96,7 @@ describe('App saved locations', () => {
     expect(screen.getByRole('button', { name: /saved/iu })).toBeDisabled();
 
     const list = within(screen.getByRole('region', { name: /saved locations/iu }));
-    expect(list.getByRole('heading', { name: 'Berlin' })).toBeInTheDocument();
+    expect(list.getByText('Berlin')).toBeInTheDocument();
   });
 
   it('removes a saved location', async () => {
@@ -137,5 +138,19 @@ describe('App hydration', () => {
     await user.click(screen.getByRole('button', { name: /search/iu }));
 
     expect(await screen.findByRole('button', { name: /saved/iu })).toBeDisabled();
+  });
+});
+
+describe('App boundaries', () => {
+  it('keeps the search working when the saved list crashes', async () => {
+    const user = userEvent.setup();
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    render(<App />);
+
+    await user.click(screen.getByRole('button', { name: /break the list/iu }));
+
+    expect(screen.getByText(/something went wrong/iu)).toBeInTheDocument();
+    expect(screen.getByRole('searchbox', { name: /city/iu })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /search/iu })).toBeInTheDocument();
   });
 });

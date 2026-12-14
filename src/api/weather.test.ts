@@ -93,3 +93,37 @@ describe('fetchWeather', () => {
     await expect(fetchWeather('Berlin', 'metric', signal())).rejects.toThrow(NETWORK_ERROR);
   });
 });
+
+describe('fetchWeather response guards', () => {
+  it('rejects a non-object geocoding payload', async () => {
+    fetchMock.mockResolvedValueOnce(jsonResponse([]));
+
+    await expect(fetchWeather('Berlin', 'metric', signal())).rejects.toThrow(UNEXPECTED_RESPONSE);
+  });
+
+  it('rejects non-array results', async () => {
+    fetchMock.mockResolvedValueOnce(jsonResponse({ results: 'none' }));
+
+    await expect(fetchWeather('Berlin', 'metric', signal())).rejects.toThrow(UNEXPECTED_RESPONSE);
+  });
+
+  it('rejects a non-object first result', async () => {
+    fetchMock.mockResolvedValueOnce(jsonResponse({ results: [null] }));
+
+    await expect(fetchWeather('Berlin', 'metric', signal())).rejects.toThrow(UNEXPECTED_RESPONSE);
+  });
+
+  it('rejects a broken forecast payload', async () => {
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse(geoOk))
+      .mockResolvedValueOnce(jsonResponse({ current: 'broken' }));
+
+    await expect(fetchWeather('Berlin', 'metric', signal())).rejects.toThrow(UNEXPECTED_RESPONSE);
+  });
+
+  it('fails when the geocoding request is not ok', async () => {
+    fetchMock.mockResolvedValueOnce({ ok: false, json: () => Promise.resolve({}) });
+
+    await expect(fetchWeather('Berlin', 'metric', signal())).rejects.toThrow(NETWORK_ERROR);
+  });
+});

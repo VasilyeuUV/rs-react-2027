@@ -199,3 +199,25 @@ describe('parseSavedLocations', () => {
     expect(parseSavedLocations({ a: 1 })).toEqual([]);
   });
 });
+
+describe('parseSavedLocations validation', () => {
+  const stored = {
+    id: 'berlin',
+    name: 'Berlin',
+    latitude: 52.52,
+    longitude: 13.41,
+    units: 'metric',
+    weather: { tempC: 21.3, code: 3, fetchedAt: 1 },
+  };
+
+  it('drops non-numeric coordinates', () => {
+    expect(parseSavedLocations([{ ...stored, latitude: '52.52' }])).toEqual([]);
+    expect(parseSavedLocations([{ ...stored, longitude: null }])).toEqual([]);
+  });
+
+  it('drops invalid identity and units fields', () => {
+    expect(parseSavedLocations([{ ...stored, id: 1 }])).toEqual([]);
+    expect(parseSavedLocations([{ ...stored, name: null }])).toEqual([]);
+    expect(parseSavedLocations([{ ...stored, units: 'kelvin' }])).toEqual([]);
+  });
+});
