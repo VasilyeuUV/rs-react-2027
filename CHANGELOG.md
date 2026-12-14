@@ -736,3 +736,146 @@ initial, parse)` → `[T, Dispatch<SetStateAction<T>>]`, ленивое чтен
   тест с новым объектом элемента доказывает именно контракт и упадёт, если кто-то заменит deps на `[item]`.
 - **TODO:** Feature 7 — Error Boundary (развилка не закрыта); Feature 8 — покрытие и краевые случаи; деплой
   и PR.
+
+## 2026-12-13 — Feature 7: Error Boundary — место, восстановление, логирование, триггер
+
+- **Did:** Решены четыре вопроса Feature 7 до кода. Границы: две — внешний вокруг `App` и локальный вокруг
+  списка сохранённых локаций. Fallback: сообщение + кнопка «Try again» со сбросом `hasError`; ошибка
+  демо-триггера живёт в состоянии ребёнка и исчезает при ремаунте, поэтому восстановление настоящее; для
+  детерминированной ошибки пользователь вернётся на fallback — это принимается и в тексте не обещается.
+  Логирование: `componentDidCatch` → `console.error(error, info)`, в fallback — только человеческий текст.
+  Кнопка-триггер: всегда видима, но неприметно (в футере) — ревьюер проверяет Feature 7 кликом на живом
+  деплое, прятать её под `import.meta.env.DEV` значит лишить его этой возможности.
+- **Options considered:** место boundary — один на `App` / два независимых / `App` + локальный (выбрано два:
+  внешний + локальный вокруг списка); критерий — что остаётся рабочим при падении элемента списка и какой
+  сценарий падения реалистичен. Восстановление — «Reload page» / сброс `hasError` / сброс + `resetKey`.
+  Логирование — `console.error` плюс/минус текст ошибки в UI. Триггер — всегда видим / только в dev.
+- **Decision & justification:** границы — «два boundary: внешний вокруг `App` и локальный вокруг списка;
+  реалистичное падение — кривые данные локации роняют элемент списка, тогда зона результата и поиск остаются
+  рабочими, а внешний boundary страхует от падений всего остального». Восстановление — «сообщение + „Try
+  again“ со сбросом `hasError`; ошибка демо-триггера живёт в состоянии ребёнка и исчезает при ремаунте,
+  поэтому восстановление настоящее; для детерминированной ошибки пользователь вернётся на fallback — это
+  принимаем и не обещаем в тексте». Логирование — «`componentDidCatch` → `console.error(error, info)`; в
+  fallback только человеческий текст; стек и сообщение ошибки — в консоли для отладки, детали внутренностей в
+  UI не показываем». Триггер — «кнопка-триггер всегда видна, но неприметно (например, в футере); ревьюер
+  проверяет Feature 7 кликом на живом деплое — прятать её под DEV значит лишить его этой возможности».
+- **Concepts explained:** boundary не ловит ошибки в самом себе, поэтому «внешний вокруг `App`» реализуется
+  либо в `main.tsx` (`<ErrorBoundary><App /></ErrorBoundary>`), либо обёрткой внутри `App` — от этого зависит,
+  покрывает ли её текущий `App.test.tsx`; `getDerivedStateFromError` — статический и чистый, только
+  переключает флаг; `componentDidCatch` — место для побочного эффекта (логирования); в тестах fallback'а
+  `console.error` стоит замокать и одновременно утвердить, что он вызван, — иначе вывод тестов засоряется, а
+  требование ТЗ «the error is logged» остаётся недоказанным; один триггер в футере демонстрирует только
+  внешний boundary — для локального вокруг списка нужен либо второй триггер, либо отдельный тест.
+- **TODO:** решить, где живёт внешний boundary (`main.tsx` или обёртка в `App`) и нужен ли второй триггер для
+  локального boundary; написать `ErrorBoundary` (класс: `getDerivedStateFromError` + `componentDidCatch` +
+  сброс по кнопке), компонент-триггер с `throw` во время рендера, подключить оба boundary и покрыть тестами
+  (fallback появился, «Try again» вернул контент, `console.error` вызван).
+
+## 2026-12-13 — Feature 7: размещение boundary и триггеров, тест логирования
+
+- **Did:** Уточнено размещение: внешний boundary — в `main.tsx` (`<ErrorBoundary><App /></ErrorBoundary>`),
+  `App` остаётся чистым; локальный boundary — вокруг списка сохранённых. Триггеров два: «Simulate an error» в
+  футере (внешний boundary) и «Break the list» рядом со списком (локальный boundary); подписи явные, оба
+  неприметные. Тест boundary: `vi.spyOn(console, 'error').mockImplementation(() => {})`, рендер с падающим
+  ребёнком, утверждения — `console.error` вызван с ошибкой и fallback показан; `afterEach` →
+  `vi.restoreAllMocks()`.
+- **Options considered:** внешний boundary в `main.tsx` / обёрткой в `App`; триггер один / два; критерии —
+  чистота `App`, покрытие boundary тестом, наглядность демонстрации на живом деплое.
+- **Decision & justification:** внешний boundary — «в `main.tsx`: `App` остаётся чистым и не упирается в лимит
+  строк, boundary покрывается собственным тестом с падающим ребёнком (`main.tsx` и так исключён из coverage);
+  триггер в футере находится внутри `App`, то есть внутри этого boundary». Триггеры — «два: в футере
+  „Simulate an error“ — внешний boundary; рядом со списком „Break the list“ — локальный; требование ТЗ „a test
+  button“ выполнено первым, второй дополнительный и показывает на живом деплое, зачем boundary два: поиск и
+  зона результата переживают падение списка». Тест — «`vi.spyOn(console, 'error').mockImplementation(() => {})`,
+  утверждение, что `console.error` вызван с ошибкой (тем самым доказано „the error is logged“) и что fallback
+  показан; `afterEach` → `vi.restoreAllMocks()`».
+- **Concepts explained:** локальный триггер обязан быть **ребёнком** локального boundary — тогда его `throw`
+  ловится этим boundary, но вместе с ним размонтируется и сам триггер: до нажатия «Try again» кнопка
+  недоступна; вынести триггер за boundary нельзя — тогда его ошибка не будет поймана локально.
+- **TODO:** реализовать `ErrorBoundary` (класс), компонент-триггер, оба boundary, два триггера; тесты на
+  fallback, восстановление и логирование; убедиться, что `Break the list` не роняет зону результата.
+
+## 2026-12-13 — Feature 7: реализация Error Boundary, триггеры, стилевой проход
+
+- **Did:** `components/ErrorBoundary.tsx` — класс: `override state = { hasError: false }`, статический
+  `getDerivedStateFromError`, `override componentDidCatch(error, info)` → `console.error(error, info)`, fallback
+  с `role="alert"`, текстом «Something went wrong.» и кнопкой «Try again», сбрасывающей `hasError`.
+  `components/ErrorTrigger.tsx` — кнопка с `label`, состояние `crashed`, `throw` во время рендера.
+  `main.tsx` — `<ErrorBoundary><App /></ErrorBoundary>` внутри `StrictMode`, блок `AI-COACH-RULES` не тронут
+  (`verify:harness` — intact). В `App`: локальный boundary вокруг `SavedLocations` вместе с
+  `ErrorTrigger label="Break the list"` внутри него и `ErrorTrigger label="Simulate an error"` в футере.
+  Тесты: `ErrorBoundary.test.tsx` — fallback показан и `console.error` вызван с `Error` и объектом с
+  `componentStack`; «Try again» возвращает контент; `App.test.tsx` — «keeps the search working when the saved
+  list crashes» (после падения списка поиск и поле на месте), «App hydration» — сохранённая локация после
+  перезагрузки помечает кнопку Save как уже сохранённую; `useSavedLocations.test.tsx` — round-trip с
+  `unmount` и повторным монтированием. Стилевой проход: список переведён с `ul/li` на таблицу с
+  `th scope="col"` (City / Temperature / Condition / Actions), `SavedLocationItem` больше не использует
+  `WeatherCard` (свои ячейки), кнопки-иконки через новый `IconButton` (`aria-label` + `title`),
+  `formatTemperature` вынесена в `lib/temperature.ts` (+ тест), добавлен глобальный `src/index.css`. Прогоны:
+  84 теста passed, coverage 95.21 / 91.66 / 100 / 100, `typecheck` — 0 ошибок, `lint` — 0/0, `format` — clean.
+- **Options considered:** Feature 7 — по записанным решениям. Стилевой проход — список карточками с
+  `WeatherCard` / таблица; текстовые кнопки / иконки через общий `IconButton`; форматирование температуры по
+  компонентам / в `lib`; глобальный CSS / только CSS-модули.
+- **Decision & justification:** Feature 7 реализован по записанным решениям (места boundary, fallback,
+  логирование, два триггера). Стилевой проход изменил два ранее записанных решения — переиспользование
+  `WeatherCard` в элементе списка и разметку `ul/li` — и добавил `IconButton` с иконками и `formatTemperature`;
+  это решения студента, обоснования не сформулированы — justification owed.
+- **Concepts explained:** `aria-label` на `<td>` не даёт имени — роль `cell` не берёт имя от автора, метка
+  бесполезна; `<output aria-label="Updating">` перекрывает видимый текст в доступном имени live-region —
+  скринридер объявит «Updating» вместо «Updating…»; таблица даёт `columnheader` как ориентир, но имя строки
+  не вычисляется надёжно, поэтому кнопки и дальше ищутся по уникальным именам; `title` дублирует
+  `aria-label` — безвредно (даёт тултип), но имени не заменяет.
+- **TODO:** обоснования по стилевому проходу (таблица вместо списка карточек, `IconButton`, `formatTemperature`);
+  Feature 8 — краевые случаи и остатки покрытия (`toStored` с невалидными координатами, guard'ы в `api`);
+  деплой и PR в `functional-components`.
+
+## 2026-12-13 — стилевой проход: обоснования, a11y-правки, тесты на оставшиеся ветки
+
+- **Did:** Записаны обоснования стилевого прохода. В `SavedLocationItem` убраны `aria-label` с `<td>` и с обоих
+  `<output>`. Добавлены тесты на ранее непокрытые ветки: `state/savedLocations.test.ts` — «drops non-numeric
+  coordinates», «drops invalid identity and units fields»; `api/weather.test.ts` — новый `describe` «fetchWeather
+  response guards» на пять случаев (не-объект в геокодинге, `results` не массив, первый результат не объект,
+  битый `current`, `!ok` у геокодинга). Прогон: `verify:harness` — intact, `typecheck` — 0 ошибок,
+  `lint` — 0/0, `format` — clean; тесты — 90 passed, 1 failed: «rejects a non-object geocoding payload»
+  (подано `[]`, ожидалось `UNEXPECTED_RESPONSE`, получено `CITY_NOT_FOUND`).
+- **Options considered:** таблица против карточек; переиспользование `WeatherCard` против собственных ячеек
+  строки; текстовые кнопки против иконок; глобальный CSS против только CSS-модулей; для `aria-label` на `<td>` —
+  убрать / заменить скрытым текстом (`srOnly`).
+- **Decision & justification:** таблица — «`th scope="col"` даёт имя колонки каждой ячейке, строки
+  выравниваются, а карточка с кнопками перестала быть карточкой; список остался списком, просто с заголовками».
+  Отказ от `WeatherCard` в строке — «строке нужны компактные ячейки, статус, ошибка и действия в одном `tr`;
+  переиспользование заставило бы карточку знать про `status`/`error`/кнопки — то, от чего отказывались; общее —
+  `formatTemperature` и `describeWeather` в `lib`». Иконки — «занимают фиксированную ширину, имена в
+  `aria-label`, иконки `aria-hidden`; `title` — тултип; если появится видимая подпись, `title` станет дублем».
+  Глобальный `index.css` — «только `:root` и `body` (шрифт, фон, `margin: 0`), база документа; компоненты
+  остаются в CSS-модулях». a11y — «`aria-label` с `td` и с обоих `output` убираю; если `control-has-associated-label`
+  вернётся на `td` — добавлю скрытый текст Actions (`srOnly`), а не `aria-label`».
+- **Concepts explained:** `typeof [] === 'object'` — `isRecord` пропускает массивы, поэтому `[]` из геокодинга
+  прошёл проверку «объект», у массива нет поля `results`, и сработал принятый компромисс `results === undefined
+→ city not found` вместо «неожиданный ответ»; тест на ветку немедленно вскрыл дефект guard'а — это и есть
+  смысл покрытия ветвей, а не процентов; `isRecord` существует в двух модулях (`api/weather.ts` и
+  `state/savedLocations.ts`) — вопрос, оставлять ли две реализации.
+- **TODO:** починить guard геокодинга (сузить `isRecord` до «не массив» или изменить тест/поведение для
+  массива) и перепрогнать; решить, объединять ли две `isRecord`; Feature 8 — закрыть остатки; деплой и PR.
+
+## 2026-12-13 — Feature 8: `isRecord` вынесен в `lib` и сужен
+
+- **Did:** Новый `src/lib/isRecord.ts`: `typeof value === 'object' && value !== null && !Array.isArray(value)`.
+  Локальные копии удалены из `api/weather.ts` и `state/savedLocations.ts` — оба импортируют из `lib`.
+  `src/lib/isRecord.test.ts`: объект → `true`; массив, `null`, строка, число, функция → `false`.
+  Итог поведения: `[]` в геокодинге, `current: []`, `results: [[]]` уходят в `UNEXPECTED_RESPONSE`; поведение
+  хранилища для массивов не изменилось (они и раньше отсеивались по полям), но семантика предиката теперь одна
+  на два модуля. Прогон: 93 теста passed, coverage 98.55 / 96.12 / 100 / 100, `verify:harness` — intact,
+  `typecheck` — 0 ошибок, `lint` — 0/0, `format` — clean.
+- **Options considered:** A — сузить `isRecord` проверкой `!Array.isArray`; B — принять «массив = города нет» и
+  поправить тест на настоящий не-объект; C — проверять массив явно в `parsePlace`. Плюс: одна общая `isRecord`
+  в `lib` против двух локальных копий.
+- **Decision & justification:** вариант A — «массив формально объект, но не запись, и мусорный ответ сервиса
+  должен давать `UNEXPECTED_RESPONSE`, а не „City not found“»; объединение — «семантика предиката теперь одна
+  на два модуля».
+- **Concepts explained:** `isRecord` — пользовательский type predicate (`value is Record<string, unknown>`),
+  и TypeScript **не проверяет** его реализацию — доказательством контракта служит тест, поэтому набор «массив,
+  `null`, строка, число, функция» здесь не формальность; `typeof [] === 'object'` — классическая ловушка;
+  `results: [[]]` — вложенный массив как первый результат теперь отсекается как «не запись».
+- **TODO:** деплой и ссылка на живое демо в описании PR; PR в ветку `functional-components`; финальная сверка
+  журнала с пунктами ТЗ.
