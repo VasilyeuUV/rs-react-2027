@@ -1,10 +1,13 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { App } from './App';
+import { SAVED_LOCATIONS_KEY } from './state/savedLocations';
+import { makeSavedLocation } from './test-utils/factories';
 
 const fetchMock = vi.fn();
 
 beforeEach(() => {
+  window.localStorage.clear();
   fetchMock.mockReset();
   vi.stubGlobal('fetch', fetchMock);
 });
@@ -120,5 +123,19 @@ describe('App saved locations', () => {
 
     const list = within(screen.getByRole('region', { name: /saved locations/iu }));
     expect(list.getByText(/21\s°F/u)).toBeInTheDocument();
+  });
+});
+
+describe('App hydration', () => {
+  it('marks the saved location as already stored', async () => {
+    const user = userEvent.setup();
+    window.localStorage.setItem(SAVED_LOCATIONS_KEY, JSON.stringify([makeSavedLocation()]));
+    mockSuccess();
+    render(<App />);
+
+    await user.type(screen.getByRole('searchbox', { name: /city/iu }), 'Berlin');
+    await user.click(screen.getByRole('button', { name: /search/iu }));
+
+    expect(await screen.findByRole('button', { name: /saved/iu })).toBeDisabled();
   });
 });

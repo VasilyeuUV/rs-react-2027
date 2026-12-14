@@ -1,18 +1,19 @@
-import { useReducer, useState } from 'react';
+import { useState } from 'react';
 import type { CurrentWeather, SearchRequest, Units } from './types';
 import { SearchBar } from './components/SearchBar';
 import { SavedLocations } from './components/SavedLocations';
 import { WeatherZone } from './components/WeatherZone';
+import { useSavedLocations } from './hooks/useSavedLocations';
 import { useWeather } from './hooks/useWeather';
 import { createSavedLocation } from './lib/savedLocation';
-import { hasPlace, savedLocationsReducer } from './state/savedLocations';
+import { hasPlace } from './state/savedLocations';
 import styles from './App.module.css';
 
 export function App() {
   const [city, setCity] = useState('');
   const [units, setUnits] = useState<Units>('metric');
   const [request, setRequest] = useState<SearchRequest | null>(null);
-  const [saved, dispatch] = useReducer(savedLocationsReducer, []);
+  const { items: saved, dispatch } = useSavedLocations();
   const result = useWeather(request);
   const activeUnits = request === null ? units : request.units;
   const isSaved = result.status === 'success' && hasPlace(saved, result.data);
