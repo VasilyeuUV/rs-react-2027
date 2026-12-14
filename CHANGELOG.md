@@ -714,3 +714,25 @@ initial, parse)` → `[T, Dispatch<SetStateAction<T>>]`, ленивое чтен
 - **TODO:** добавить round-trip тест «refetch → перезагрузка (remount) → `idle`» и тест «после перезагрузки
   кнопка Save остаётся `disabled` для уже сохранённого места» (`hasPlace` работает на гидратированных
   записях); затем Feature 7 (Error Boundary), Feature 8, деплой и PR.
+
+## 2026-12-13 — Feature 6: загрузка через `useEffect` — доказательство отсутствия дублей
+
+- **Did:** Feature 6 закрыт тестами на отсутствие дублей; проверены все три требования ТЗ. (1) abort —
+  `AbortController` в cleanup у `src/hooks/useWeather.ts` и `src/hooks/useLocationRefetch.ts`;
+  (2) устаревшие ответы игнорируются — проверка `signal.aborted` перед любым `setState`/`dispatch`;
+  (3) после unmount ничего не обновляется — покрыто тестами «ignores the result after unmount» в обоих хуках.
+  Добавлены два теста на дубли: `useWeather` — «does not refetch on a re-render with the same request»
+  (после успеха повторный рендер с тем же объектом команды не даёт новых запросов, итог — 2 вызова: геокодинг
+  - прогноз); `useLocationRefetch` — «does not refetch when the item re-renders» (ренеринг с **новым**
+    объектом элемента, но теми же примитивами, оставляет 1 запрос — то есть deps держатся на примитивах, а не на
+    объекте). Прогон: 81 тест passed, `typecheck` — 0 ошибок, `lint` — 0/0, `format` — clean.
+- **Options considered:** закрыть Feature 6 сейчас отдельным шагом / отложить тесты в Feature 8 / тесты сейчас,
+  запись в журнал потом.
+- **Decision & justification:** закрыть сейчас — «„no duplicate requests“ обеспечено кодом, но не было
+  зафиксировано тестом; доказательство важнее скорости перехода к следующей фиче».
+- **Concepts explained:** чем дубль из-за `StrictMode` (двойное монтирование эффекта в dev, первый запрос
+  отменяется abort'ом) отличается от настоящего дубля — повторного запроса по повторному рендеру; почему
+  стабильность идентичности `request` и примитивы в deps — часть контракта хуков, а не деталь реализации:
+  тест с новым объектом элемента доказывает именно контракт и упадёт, если кто-то заменит deps на `[item]`.
+- **TODO:** Feature 7 — Error Boundary (развилка не закрыта); Feature 8 — покрытие и краевые случаи; деплой
+  и PR.
