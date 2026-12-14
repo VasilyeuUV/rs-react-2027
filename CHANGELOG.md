@@ -939,3 +939,70 @@ initial, parse)` → `[T, Dispatch<SetStateAction<T>>]`, ленивое чтен
   работоспособность — только ручной прогон в браузере (и чистая консоль/Network без 404 по ассетам).
 - **TODO:** ручной чеклист на живом URL; описание PR по шаблону школы (ссылка на ТЗ, скриншот, деплой,
   дедлайн, самооценка); финальная сверка журнала с пунктами ТЗ.
+
+## 2026-12-13 — PR, favicon, финальная сверка с ТЗ
+
+- **Did:** Оформлен PR #1 «Task 1: Functional Components, State & Testing» —
+  `functional-components_VasilyeuUV` → `functional-components`, 31 коммит, в описании ссылка на ТЗ, скриншот,
+  деплой, даты и самооценка по фичам. Добавлен `public/favicon.svg` (`<link rel="icon">` в `index.html`, блок
+  `AI-COACH-RULES` не тронут); на живом URL фавикон отдаётся по подпути (200, `image/svg+xml`), то есть
+  `--base` из шаблонного workflow применён корректно. Проверки: `verify:harness` — intact, `typecheck` — 0
+  ошибок, `lint` — 0/0, `format` — clean, `build` — OK, 99 тестов passed, coverage 98.55 / 96.12 / 100 / 100.
+  Карта «фича ТЗ → где живёт → чем доказана»:
+  - Feature 1 (setup): `package.json` (oxlint / oxfmt / husky / vitest), `.oxlintrc.json`, `.oxfmtrc.json`,
+    `.husky/pre-commit` + `pre-push`, `.github/workflows/ci.yml`; доказано прогонами `lint`, `format`,
+    `typecheck`, `test`, `coverage`, `build` и зелёным CI.
+  - Feature 2 (layout, input, units): `components/SearchBar.tsx` (контролируемый, `onSubmit: () => void`),
+    `App` (`city`, `units`, `request`), CSS Modules; `SearchBar.test.tsx`.
+  - Feature 3 (fetch, loading, error): `hooks/useWeather.ts`, `api/weather.ts`, `components/WeatherZone.tsx`;
+    `useWeather.test.tsx`, `api/weather.test.ts`, `WeatherZone.test.tsx`, `App.test.tsx`.
+  - Feature 4 (saved locations): `state/savedLocations.ts` (редуктор, `hasPlace`, `clearError`, `updateById`),
+    `lib/savedLocation.ts` (`createSavedLocation`), `hooks/useLocationRefetch.ts`, `components/SavedLocations.tsx`
+    (таблица с `th scope="col"`), `components/SavedLocationItem.tsx`, `components/IconButton.tsx`;
+    `savedLocations.test.ts`, `SavedLocationItem.test.tsx`, `SavedLocations.test.tsx`.
+  - Feature 5 (persistence): `hooks/useLocalStorage.ts`, `hooks/useSavedLocations.ts`, `SAVED_LOCATIONS_KEY`,
+    `toStored` / `normalizeHydrated` / `parseSavedLocations`; `useLocalStorage.test.tsx`,
+    `useSavedLocations.test.tsx` (нормализация `loading → idle`, round-trip с ремаунтом).
+  - Feature 6 (`useEffect`): эффекты в `useWeather` и `useLocationRefetch` (abort, `signal.aborted`, guard);
+    тесты «does not refetch on a re-render…», «does not refetch when the item re-renders», «ignores the result
+    after unmount».
+  - Feature 7 (Error Boundary): `components/ErrorBoundary.tsx` (класс), `components/ErrorTrigger.tsx`, внешний
+    boundary в `main.tsx`, локальный вокруг `SavedLocations`; `ErrorBoundary.test.tsx`, `App.test.tsx` →
+    «keeps the search working when the saved list crashes».
+  - Feature 8 (tests): 99 тестов, coverage 98.55 / 96.12 / 100 / 100 при пороге 80 / 50 / 50 / 80, внешние
+    вызовы замоканы (`vi.stubGlobal('fetch')`), `test-utils` и CSS исключены из подсчёта.
+  - Technical Requirements: ветка и PR в `functional-components`; стек по ТЗ; декомпозиция UI; `CHANGELOG.md`;
+    деплой — GitHub Pages `https://vasilyeuuv.github.io/rs-react-2027/functional-components/`.
+- **Options considered:** не применимо — этот раздел фиксирует сверку статусов, а не выбор варианта.
+- **Decision & justification:** все развилки §4 закрыты с обоснованиями в записях выше (инструмент коллекции,
+  Error Boundary, стратегия тестирования, граница кастомных хуков, корректность `useEffect`). Открытыми
+  остались две мелкие позиции, о которых напоминание не делалось: обоснование исключения `**/*.css` из покрытия
+  и обоснование автоматической перезаписи отфильтрованного массива при монтировании. Статус обеих —
+  Unresolved (not the student's call): вопрос не переспрашивался.
+- **Concepts explained:** почему `href="/favicon.svg"` в `index.html` работает при деплое в подпуть — Vite
+  переписывает путь ассета с учётом `--base`; SPA отдаёт HTML-оболочку, поэтому работоспособность
+  подтверждается только ручным прогоном в браузере; `workflow_run`-workflow на `main` видит завершение CI для
+  веток `functional-components_*`.
+- **TODO:** результаты ручного чеклиста на живом URL в сессии не предоставлены; при желании — два мелких
+  обоснования из строки выше.
+
+## 2026-12-13 — закрыты две оставшиеся позиции (исключение CSS из покрытия, перезапись при монтировании)
+
+- **Did:** Дописаны обоснования, которые в записи «PR, favicon, финальная сверка с ТЗ» были помечены как
+  Unresolved: исключение `**/*.css` из `coverage.exclude` и автоматическая перезапись отфильтрованного массива
+  при монтировании. Статус обеих снят.
+- **Options considered:** для CSS — исключить `**/*.css` / оставить и вытягивать проценты по коду / оставить как
+  есть; для перезаписи — писать в хранилище после монтирования / не писать, отфильтровывая мусор при каждой
+  загрузке. Критерии: что измеряет v8 осмысленно; что видит ревьюер в отчёте; сколько раз выполняется
+  фильтрация; сохраняются ли валидные данные пользователя.
+- **Decision & justification:** `**/*.css` исключены — «v8 не измеряет CSS осмысленно — у стилей нет инструкций и
+  ветвей, а CSS Modules попадают в отчёт как 0% и занижают общую картину; исключение касается только не-кода,
+  логика остаётся под порогом». Перезапись при монтировании — «эффект записи пишет уже распарсенное и
+  нормализованное значение: битые записи и устаревшие `loading`/`error` исчезают из хранилища один раз, а не
+  фильтруются при каждой загрузке; данные пользователя не трогаются, если они валидны».
+- **Concepts explained:** порог покрытия должен применяться к коду, а не к файлам, которые инструмент не умеет
+  измерять; «самолечащееся» хранилище (запись нормализованного значения) — выбор в пользу однократной очистки
+  против фильтрации на каждом чтении, с условием идемпотентности и сохранения валидных данных.
+- **TODO:** ручной чеклист на живом URL — пройден студентом, замечаний нет (поиск, сохранение, refetch/remove,
+  перезагрузка, «Simulate an error», «Break the list», «Nowhere»/офлайн). По `docs/TASK.md` открытых пунктов
+  не осталось.
