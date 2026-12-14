@@ -915,3 +915,28 @@ initial, parse)` → `[T, Dispatch<SetStateAction<T>>]`, ленивое чтен
   интеграционного теста: при падении `formatTemperature` тест укажет на компонент, а не на сценарий `App`.
 - **TODO:** деплой и ссылка на живое демо в описании PR; PR в `functional-components`; финальная сверка
   журнала с пунктами ТЗ.
+
+## 2026-12-13 — деплой: GitHub Pages через шаблонный workflow
+
+- **Did:** Выбран GitHub Pages. Временно добавленный `.github/workflows/deploy.yml` и `base` в `vite.config.ts`
+  удалены: свой workflow падал на job `deploy` (ограничение окружения `github-pages`) и дублировал шаблонный.
+  Деплой обеспечивает шаблонный `.github/workflows/pages.yml` из `main` — срабатывает по завершении CI для веток
+  `functional-components_*` и публикует модуль в подпапку, сам подставляя `--base="<BASE_PATH>/<module>/"`. CI
+  зелёный, «Deploy course modules to Pages» зелёный, сайт обновляется после каждого пуша. URL для PR:
+  `https://vasilyeuuv.github.io/rs-react-2027/functional-components/` (HTTP 200; отдаётся HTML-оболочка SPA с
+  заголовком «Weather Dashboard — RS React Task 1»). Коммиты: `a1bb306` (deploy), `4549274` (rely on template
+  pages workflow). Рабочее дерево чистое, `base` в конфиге отсутствует.
+- **Options considered:** GitHub Pages / Netlify / Vercel; свой deploy-workflow + `base` в `vite.config.ts`
+  против шаблонного workflow из `main`.
+- **Decision & justification:** GitHub Pages — «своего deploy-workflow и `base` в конфиге не нужно — деплой уже
+  обеспечен шаблонным `.github/workflows/pages.yml` из main: он срабатывает по завершении CI для веток
+  `functional-components_*` и публикует модуль в подпапку, сам подставляя `--base`»; свой workflow удалён —
+  «падал на job deploy (ограничение окружения github-pages) и дублировал шаблонный».
+- **Concepts explained:** `base` в Vite нужен, чтобы ассеты грузились из подпапки; шаблон передаёт его флагом
+  `--base` на сборке, поэтому в конфиге он не нужен; workflows с триггером `workflow_run` берутся с
+  default-ветки, поэтому `pages.yml` на `main` видит завершение CI для веток `functional-components_*`; SPA
+  отдаёт только HTML-оболочку — содержимое рисует JS, поэтому «HTTP 200» подтверждает раздачу файла, а
+  работоспособность — только ручной прогон в браузере (и чистая консоль/Network без 404 по ассетам).
+- **TODO:** ручной чеклист на живом URL; описание PR по шаблону школы (ссылка на ТЗ, скриншот, деплой,
+  дедлайн, самооценка); финальная сверка журнала с пунктами ТЗ.
+
