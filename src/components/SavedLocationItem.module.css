@@ -1,0 +1,39 @@
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.placeholder {
+  display: block;
+  margin: 0;
+  font-size: 0.875rem;
+  opacity: 0.8;
+}
+
+.note {
+  display: block;
+  font-size: 0.75rem;
+  opacity: 0.7;
+}
+
+.error {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.actions button {
+  padding: 0.35rem 0.9rem;
+  font: inherit;
+  cursor: pointer;
+}
+
+.actions button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}

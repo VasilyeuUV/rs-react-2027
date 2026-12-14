@@ -15,7 +15,7 @@ export function WeatherCard({ city, units, tempC, code }: WeatherCardProps) {
   const suffix = units === 'metric' ? '°C' : '°F';
 
   return (
-    <section className={styles.card} aria-label="Current weather">
+    <section className={styles.card}>
       <h2 className={styles.city}>{city}</h2>
       <p className={styles.temperature}>
         {value} {suffix}

@@ -1,17 +1,25 @@
-import { useState } from 'react';
-import type { SearchRequest, Units } from './types';
+import { useReducer, useState } from 'react';
+import type { CurrentWeather, SearchRequest, Units } from './types';
 import { SearchBar } from './components/SearchBar';
 import { SavedLocations } from './components/SavedLocations';
 import { WeatherZone } from './components/WeatherZone';
 import { useWeather } from './hooks/useWeather';
+import { createSavedLocation } from './lib/savedLocation';
+import { hasPlace, savedLocationsReducer } from './state/savedLocations';
 import styles from './App.module.css';
 
 export function App() {
   const [city, setCity] = useState('');
   const [units, setUnits] = useState<Units>('metric');
   const [request, setRequest] = useState<SearchRequest | null>(null);
+  const [saved, dispatch] = useReducer(savedLocationsReducer, []);
   const result = useWeather(request);
-  const displayUnits = request === null ? units : request.units;
+  const activeUnits = request === null ? units : request.units;
+  const isSaved = result.status === 'success' && hasPlace(saved, result.data);
+
+  const handleSave = (data: CurrentWeather) => {
+    dispatch({ type: 'added', location: createSavedLocation(data, activeUnits) });
+  };
 
   return (
     <div className={styles.app}>
@@ -29,8 +37,8 @@ export function App() {
         />
 
         <div className={styles.results}>
-          <WeatherZone result={result} units={displayUnits} />
-          <SavedLocations />
+          <WeatherZone result={result} units={activeUnits} isSaved={isSaved} onSave={handleSave} />
+          <SavedLocations items={saved} dispatch={dispatch} />
         </div>
       </main>
 
