@@ -1,5 +1,5 @@
 import type { SavedLocation } from '../types';
-import { hasPlace, savedLocationsReducer } from './savedLocations';
+import { hasPlace, parseSavedLocations, savedLocationsReducer } from './savedLocations';
 
 function makeLocation(overrides: Partial<SavedLocation> = {}): SavedLocation {
   return {
@@ -156,5 +156,46 @@ describe('savedLocationsReducer added', () => {
 
     expect(afterRemoval).toEqual([]);
     expect(next).toBe(afterRemoval);
+  });
+});
+
+describe('parseSavedLocations', () => {
+  const stored = {
+    id: 'berlin',
+    name: 'Berlin',
+    latitude: 52.52,
+    longitude: 13.41,
+    units: 'metric' as const,
+    weather: { tempC: 21.3, code: 3, fetchedAt: 1 },
+  };
+
+  it('restores a location with a cached weather', () => {
+    expect(parseSavedLocations([stored])).toEqual([{ ...stored, status: 'success' }]);
+  });
+
+  it('keeps the location but drops a broken cache', () => {
+    const broken = { ...stored, weather: {} };
+
+    expect(parseSavedLocations([broken])).toEqual([
+      {
+        id: 'berlin',
+        name: 'Berlin',
+        latitude: 52.52,
+        longitude: 13.41,
+        units: 'metric',
+        status: 'idle',
+      },
+    ]);
+  });
+
+  it('ignores unknown status and error fields', () => {
+    const polluted = { ...stored, status: 'error', error: 'boom' };
+
+    expect(parseSavedLocations([polluted])).toEqual([{ ...stored, status: 'success' }]);
+  });
+
+  it('drops malformed entries and non-arrays', () => {
+    expect(parseSavedLocations([{ a: 1 }, null, 'berlin'])).toEqual([]);
+    expect(parseSavedLocations({ a: 1 })).toEqual([]);
   });
 });
