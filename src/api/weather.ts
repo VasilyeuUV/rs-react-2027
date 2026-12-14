@@ -1,6 +1,8 @@
 import { toCelsius } from '../lib/temperature';
 import type { CurrentWeather, Units } from '../types';
 
+type Conditions = { tempC: number; code: number };
+
 const GEOCODE_URL = 'https://geocoding-api.open-meteo.com/v1/search';
 const FORECAST_URL = 'https://api.open-meteo.com/v1/forecast';
 
@@ -55,6 +57,26 @@ function parseForecast(payload: unknown): { temperature: number; code: number } 
   return { temperature, code };
 }
 
+async function requestForecast(
+  latitude: number,
+  longitude: number,
+  units: Units,
+  signal: AbortSignal,
+): Promise<Conditions> {
+  const params = new URLSearchParams({
+    latitude: String(latitude),
+    longitude: String(longitude),
+    current: 'temperature_2m,weather_code',
+    temperature_unit: units === 'metric' ? 'celsius' : 'fahrenheit',
+  });
+
+  const response = await fetch(`${FORECAST_URL}?${params.toString()}`, { signal });
+  if (!response.ok) throw new WeatherError(NETWORK_ERROR);
+
+  const { temperature, code } = parseForecast(await response.json());
+  return { tempC: units === 'metric' ? temperature : toCelsius(temperature), code };
+}
+
 export async function fetchWeather(
   city: string,
   units: Units,
@@ -67,23 +89,21 @@ export async function fetchWeather(
   const place = parsePlace(await geoResponse.json());
   if (place === null) throw new WeatherError(CITY_NOT_FOUND);
 
-  const params = new URLSearchParams({
-    latitude: String(place.latitude),
-    longitude: String(place.longitude),
-    current: 'temperature_2m,weather_code',
-    temperature_unit: units === 'metric' ? 'celsius' : 'fahrenheit',
-  });
-
-  const forecastResponse = await fetch(`${FORECAST_URL}?${params.toString()}`, { signal });
-  if (!forecastResponse.ok) throw new WeatherError(NETWORK_ERROR);
-
-  const { temperature, code } = parseForecast(await forecastResponse.json());
+  const conditions = await requestForecast(place.latitude, place.longitude, units, signal);
 
   return {
     name: place.name,
     latitude: place.latitude,
     longitude: place.longitude,
-    tempC: units === 'metric' ? temperature : toCelsius(temperature),
-    code,
+    tempC: conditions.tempC,
+    code: conditions.code,
   };
+}
+
+export function fetchWeatherAt(
+  place: { latitude: number; longitude: number },
+  units: Units,
+  signal: AbortSignal,
+): Promise<Conditions> {
+  return requestForecast(place.latitude, place.longitude, units, signal);
 }
