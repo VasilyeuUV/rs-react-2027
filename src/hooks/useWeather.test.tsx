@@ -66,6 +66,24 @@ describe('useWeather lifecycle', () => {
     await waitFor(() => expect(result.current.status).toBe('success'));
     expect(fetchMock).toHaveBeenCalledTimes(3);
   });
+
+  it('does not refetch on a re-render with the same request', async () => {
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse(geoOk))
+      .mockResolvedValueOnce(jsonResponse(forecastOk));
+
+    const { result, rerender } = renderHook(
+      ({ command }: { command: SearchRequest }) => useWeather(command),
+      { initialProps: { command: berlin } },
+    );
+
+    await waitFor(() => expect(result.current.status).toBe('success'));
+
+    rerender({ command: berlin });
+    await waitFor(() => expect(result.current.status).toBe('success'));
+
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
 });
 
 describe('useWeather errors', () => {

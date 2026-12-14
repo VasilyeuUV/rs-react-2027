@@ -44,6 +44,22 @@ describe('useLocationRefetch', () => {
       }),
     );
   });
+
+  it('does not refetch when the item re-renders', () => {
+    fetchMock.mockImplementation(() => new Promise(() => {}));
+    const dispatch = vi.fn();
+    const item = makeSavedLocation({ status: 'loading' });
+
+    const { rerender } = renderHook(
+      ({ current }: { current: ReturnType<typeof makeSavedLocation> }) =>
+        useLocationRefetch(current, dispatch),
+      { initialProps: { current: item } },
+    );
+
+    rerender({ current: { ...item } });
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe('useLocationRefetch errors', () => {
