@@ -35,7 +35,7 @@ export function SearchBar({ city, units, onCityChange, onUnitsChange, onSubmit }
         />
       </label>
 
-      <label className={styles.field}>
+      <label className={`${styles.field} ${styles.units}`}>
         <span className={styles.label}>Units</span>
         <select
           className={styles.select}

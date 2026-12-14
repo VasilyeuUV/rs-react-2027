@@ -10,7 +10,7 @@ describe('SavedLocations', () => {
     expect(screen.getByText(/no saved locations yet/iu)).toBeInTheDocument();
   });
 
-  it('renders one item per location', () => {
+  it('renders a table with one row per location', () => {
     const items = [
       makeSavedLocation(),
       makeSavedLocation({ id: 'paris', name: 'Paris', latitude: 48.85, longitude: 2.35 }),
@@ -18,8 +18,9 @@ describe('SavedLocations', () => {
 
     render(<SavedLocations items={items} dispatch={vi.fn()} />);
 
-    expect(screen.getAllByRole('listitem')).toHaveLength(2);
-    expect(screen.getByRole('heading', { name: 'Paris' })).toBeInTheDocument();
+    expect(screen.getAllByRole('row')).toHaveLength(3);
+    expect(screen.getByRole('columnheader', { name: 'City' })).toBeInTheDocument();
+    expect(screen.getByText('Paris')).toBeInTheDocument();
   });
 
   it('requests removal of the clicked location', async () => {

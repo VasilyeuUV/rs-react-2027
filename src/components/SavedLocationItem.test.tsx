@@ -20,25 +20,30 @@ function renderItem(item: SavedLocation) {
   const dispatch = vi.fn();
 
   render(
-    <ul>
-      <SavedLocationItem item={item} dispatch={dispatch} />
-    </ul>,
+    <table>
+      <tbody>
+        <SavedLocationItem item={item} dispatch={dispatch} />
+      </tbody>
+    </table>,
   );
 
   return dispatch;
 }
 
 describe('SavedLocationItem', () => {
-  it('renders the weather card and both actions', async () => {
+  it('renders the weather and both actions', async () => {
     const user = userEvent.setup();
     const dispatch = renderItem(makeSavedLocation());
 
-    expect(screen.getByRole('heading', { name: 'Berlin' })).toBeInTheDocument();
+    expect(screen.getByText('Berlin')).toBeInTheDocument();
     expect(screen.getByText(/21\s°C/u)).toBeInTheDocument();
     expect(screen.getByText(/overcast/iu)).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /refetch berlin/iu }));
     expect(dispatch).toHaveBeenCalledWith({ type: 'refetchStarted', id: 'berlin' });
+
+    await user.click(screen.getByRole('button', { name: /remove berlin/iu }));
+    expect(dispatch).toHaveBeenCalledWith({ type: 'removed', id: 'berlin' });
   });
 
   it('shows a placeholder when there is no cached weather', () => {
@@ -54,36 +59,21 @@ describe('SavedLocationItem', () => {
     expect(screen.getByText(/loading/iu)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /refetch berlin/iu })).toBeDisabled();
   });
-
-  it('renders the weather card and both actions', async () => {
-    const user = userEvent.setup();
-    const dispatch = renderItem(makeSavedLocation());
-
-    expect(screen.getByRole('heading', { name: 'Berlin' })).toBeInTheDocument();
-    expect(screen.getByText(/21\s°C/u)).toBeInTheDocument();
-    expect(screen.getByText(/overcast/iu)).toBeInTheDocument();
-
-    await user.click(screen.getByRole('button', { name: /refetch berlin/iu }));
-    expect(dispatch).toHaveBeenCalledWith({ type: 'refetchStarted', id: 'berlin' });
-
-    await user.click(screen.getByRole('button', { name: /remove berlin/iu }));
-    expect(dispatch).toHaveBeenCalledWith({ type: 'removed', id: 'berlin' });
-  });
 });
 
 describe('SavedLocationItem states', () => {
-  it('keeps the card visible while updating', () => {
+  it('keeps the cached weather while updating', () => {
     renderItem(makeSavedLocation({ status: 'loading' }));
 
-    expect(screen.getByRole('heading', { name: 'Berlin' })).toBeInTheDocument();
+    expect(screen.getByText(/21\s°C/u)).toBeInTheDocument();
     expect(screen.getByText(/updating/iu)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /refetch berlin/iu })).toBeDisabled();
   });
 
-  it('keeps the card and shows the error next to it', () => {
+  it('shows the error next to the cached weather', () => {
     renderItem(makeSavedLocation({ status: 'error', error: 'boom' }));
 
-    expect(screen.getByRole('heading', { name: 'Berlin' })).toBeInTheDocument();
+    expect(screen.getByText(/21\s°C/u)).toBeInTheDocument();
     expect(screen.getByText('boom')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /refetch berlin/iu })).toBeEnabled();
   });

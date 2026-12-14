@@ -8,6 +8,8 @@ import { useWeather } from './hooks/useWeather';
 import { createSavedLocation } from './lib/savedLocation';
 import { hasPlace } from './state/savedLocations';
 import styles from './App.module.css';
+import { ErrorBoundary } from './components/ErrorBoundary';
+import { ErrorTrigger } from './components/ErrorTrigger';
 
 export function App() {
   const [city, setCity] = useState('');
@@ -39,12 +41,20 @@ export function App() {
 
         <div className={styles.results}>
           <WeatherZone result={result} units={activeUnits} isSaved={isSaved} onSave={handleSave} />
-          <SavedLocations items={saved} dispatch={dispatch} />
+          <ErrorBoundary>
+            <SavedLocations items={saved} dispatch={dispatch} />
+            <div className={styles.demoRow}>
+              <ErrorTrigger label="Break the list" />
+            </div>
+          </ErrorBoundary>
         </div>
       </main>
 
       <footer className={styles.footer}>
-        <a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a>
+        <a className={styles.link} href="https://open-meteo.com/">
+          Weather data by Open-Meteo.com
+        </a>
+        <ErrorTrigger label="Simulate an error" />
       </footer>
     </div>
   );

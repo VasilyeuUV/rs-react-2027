@@ -1,35 +1,51 @@
 .form {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
   gap: 0.75rem;
+  align-items: flex-end;
+  padding: 1rem 1.25rem;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
 }
 
 .field {
   display: flex;
+  flex: 1 1 160px;
   flex-direction: column;
   gap: 0.25rem;
 }
 
 .label {
-  font-size: 0.875rem;
+  font-size: 0.8rem;
+  color: #64748b;
 }
 
 .input,
 .select {
-  padding: 0.5rem 0.75rem;
+  padding: 0.5rem 0.7rem;
   font: inherit;
-  border: 1px solid #c4c4c4;
-  border-radius: 6px;
+  color: inherit;
+  background: #fff;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
 }
 
 .button {
-  padding: 0.5rem 1.25rem;
+  padding: 0.55rem 1.35rem;
   font: inherit;
+  color: #fff;
+  background: #2563eb;
+  border: 0;
+  border-radius: 8px;
   cursor: pointer;
 }
 
 .button:disabled {
+  background: #cbd5e1;
   cursor: not-allowed;
-  opacity: 0.6;
+}
+
+.units {
+  flex: 0 0 140px;
 }

@@ -1,6 +1,6 @@
 import type { Dispatch } from 'react';
-import type { SavedLocation } from '../types';
 import type { SavedLocationsAction } from '../state/savedLocations';
+import type { SavedLocation } from '../types';
 import { SavedLocationItem } from './SavedLocationItem';
 import styles from './SavedLocations.module.css';
 
@@ -17,11 +17,21 @@ export function SavedLocations({ items, dispatch }: SavedLocationsProps) {
       {items.length === 0 ? (
         <p className={styles.empty}>No saved locations yet.</p>
       ) : (
-        <ul className={styles.items}>
-          {items.map((item) => (
-            <SavedLocationItem key={item.id} item={item} dispatch={dispatch} />
-          ))}
-        </ul>
+        <table className={styles.table}>
+          <thead>
+            <tr>
+              <th scope="col">City</th>
+              <th scope="col">Temperature</th>
+              <th scope="col">Condition</th>
+              <th scope="col">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {items.map((item) => (
+              <SavedLocationItem key={item.id} item={item} dispatch={dispatch} />
+            ))}
+          </tbody>
+        </table>
       )}
     </section>
   );

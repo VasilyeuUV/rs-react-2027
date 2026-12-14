@@ -1,0 +1,15 @@
+.trigger {
+  padding: 0.3rem 0.7rem;
+  font: inherit;
+  font-size: 0.8125rem;
+  color: #64748b;
+  background: transparent;
+  border: 1px dashed #cbd5e1;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.trigger:hover {
+  color: #1e293b;
+  border-color: #94a3b8;
+}
