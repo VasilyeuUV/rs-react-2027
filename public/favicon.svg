@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#0f2230" />
+  <circle cx="32" cy="31" r="22" fill="#123b31" stroke="#6ee7a0" stroke-width="2" />
+
+  <!-- spiky blue hair -->
+  <path
+    d="M14 29 L7 19 L15 21 L12 9 L21 16 L23 4 L29 13 L34 3 L38 13 L46 5 L45 17 L55 12 L52 23 L59 25 L51 31 Z"
+    fill="#9fe3f2"
+  />
+
+  <!-- lab coat and shirt -->
+  <path d="M7 64 C9 53 19 46 32 46 C45 46 55 53 57 64 Z" fill="#eef2f5" />
+  <path d="M27 47 L32 55 L37 47 Z" fill="#2f6b7a" />
+  <path
+    d="M24 48 L30 58 M40 48 L34 58"
+    fill="none"
+    stroke="#cbd5e1"
+    stroke-width="1.2"
+    stroke-linecap="round"
+  />
+
+  <!-- ears and face -->
+  <circle cx="19" cy="33" r="2.5" fill="#edc4b0" />
+  <circle cx="45" cy="33" r="2.5" fill="#edc4b0" />
+  <ellipse cx="32" cy="32" rx="12.5" ry="14.5" fill="#f4d7c5" />
+
+  <!-- eyes, unibrow, nose, frown and drool -->
+  <ellipse cx="26.5" cy="31.7" rx="3.2" ry="3.5" fill="#ffffff" />
+  <ellipse cx="37.5" cy="31.7" rx="3.2" ry="3.5" fill="#ffffff" />
+  <circle cx="26.8" cy="32.4" r="1.4" fill="#263238" />
+  <circle cx="37.8" cy="32.4" r="1.4" fill="#263238" />
+  <path
+    d="M20.5 25.8 Q26 23.6 32 25 Q38 23.6 43.5 25.8"
+    fill="none"
+    stroke="#3f3f46"
+    stroke-width="2.8"
+    stroke-linecap="round"
+  />
+  <path
+    d="M32 33.5 L30.4 38.5"
+    fill="none"
+    stroke="#c88f78"
+    stroke-width="1.6"
+    stroke-linecap="round"
+  />
+  <path
+    d="M27 42.5 Q32 40 37 42.5"
+    fill="none"
+    stroke="#8a4b3b"
+    stroke-width="2"
+    stroke-linecap="round"
+  />
+  <path
+    d="M37 43 C36.5 45 36.6 47 37.2 49"
+    fill="none"
+    stroke="#9fe3f2"
+    stroke-width="1.6"
+    stroke-linecap="round"
+  />
+</svg>
