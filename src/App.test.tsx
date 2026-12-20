@@ -54,9 +54,17 @@ describe('App routing', () => {
     expect(await screen.findByRole('link', { name: /rick sanchez/iu })).toBeInTheDocument();
   });
 
-  it('renders the about page', () => {
+  it('renders the about page with the author and course links', () => {
     renderAt('/about');
     expect(screen.getByRole('heading', { name: /^about$/iu })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /vlad vasilev \(vasilyeuuv\)/iu })).toHaveAttribute(
+      'href',
+      'https://github.com/VasilyeuUV',
+    );
+    expect(screen.getByRole('link', { name: /rs school react course/iu })).toHaveAttribute(
+      'href',
+      'https://rs.school/courses/reactjs',
+    );
   });
 
   it('renders the 404 page for unknown routes', () => {
