@@ -1,0 +1,28 @@
+.characters-page h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.35rem;
+}
+
+.characters-layout {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.characters-list {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+@media (max-width: 900px) {
+  .characters-layout {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .characters-page.is-detail-open > h2,
+  .characters-page.is-detail-open > .search-form,
+  .characters-page.is-detail-open .characters-list {
+    display: none;
+  }
+}

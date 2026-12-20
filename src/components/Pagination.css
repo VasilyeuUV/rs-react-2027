@@ -1,0 +1,40 @@
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.pagination a {
+  padding: 0.55rem 0.95rem;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--on-accent);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.pagination a:hover {
+  background: var(--accent-dark);
+  border-color: var(--accent-dark);
+}
+
+.pagination span[aria-disabled='true'] {
+  padding: 0.55rem 0.95rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--disabled);
+}
+
+.pagination span[aria-current='page'] {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}

@@ -24,6 +24,9 @@
     ".agents",
     ".claude",
     ".codex",
-    ".cursor"
+    ".cursor",
+    "playwright-report",
+    "test-results",
+    ".playwright-mcp"
   ]
 }
