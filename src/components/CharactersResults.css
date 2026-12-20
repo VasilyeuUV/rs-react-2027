@@ -1,6 +1,7 @@
 .character-list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  grid-template-columns: repeat(auto-fill, 180px);
+  justify-content: start;
   gap: 1rem;
   margin: 0;
   padding: 0;
@@ -42,6 +43,12 @@
 .error-message button:hover {
   background: var(--accent-dark);
   border-color: var(--accent-dark);
+}
+
+@media (max-width: 900px) {
+  .character-list {
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  }
 }
 
 @media (max-width: 600px) {
