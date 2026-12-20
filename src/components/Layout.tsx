@@ -15,6 +15,9 @@ export function Layout() {
       <main className="app-content">
         <Outlet />
       </main>
+      <footer className="app-footer">
+        <p>Character Catalog — RS School React Task 2. Data from the Rick and Morty API.</p>
+      </footer>
     </div>
   );
 }

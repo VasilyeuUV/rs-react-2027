@@ -44,3 +44,10 @@ describe('Pagination boundaries', () => {
     expect(screen.getByText('Next')).toHaveAttribute('aria-disabled', 'true');
   });
 });
+
+describe('Pagination single page', () => {
+  it('renders nothing when there is only one page', () => {
+    renderPagination(1, 1);
+    expect(screen.queryByRole('navigation', { name: /pagination/iu })).not.toBeInTheDocument();
+  });
+});

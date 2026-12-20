@@ -8,6 +8,8 @@ interface PaginationProps {
 }
 
 export function Pagination({ page, pages, search }: PaginationProps) {
+  if (pages <= 1) return null;
+
   const previousPage = page > 1 ? page - 1 : null;
   const nextPage = page < pages ? page + 1 : null;
 

@@ -18,6 +18,8 @@ import { BrowserRouter } from 'react-router';
 import './index.css';
 import { App } from './App.tsx';
 
+const basename = import.meta.env.BASE_URL.replace(/\/$/u, '') || '/';
+
 const rootElement = document.querySelector('#root');
 if (!rootElement) {
   throw new Error('Root element #root was not found in index.html');
@@ -25,7 +27,7 @@ if (!rootElement) {
 
 createRoot(rootElement).render(
   <StrictMode>
-    <BrowserRouter>
+    <BrowserRouter basename={basename}>
       <App />
     </BrowserRouter>
   </StrictMode>,
