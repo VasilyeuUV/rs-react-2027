@@ -79,3 +79,17 @@ describe('useCharacter errors', () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 });
+
+describe('useCharacter missing id', () => {
+  it('reports not found without fetching', () => {
+    const fetchMock = stubFetch();
+    const { result } = renderHook(() => useCharacter());
+
+    expect(result.current.state).toEqual({
+      status: 'error',
+      message: 'Character not found.',
+      retryable: false,
+    });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+});

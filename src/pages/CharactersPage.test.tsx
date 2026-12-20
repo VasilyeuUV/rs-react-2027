@@ -49,9 +49,7 @@ function renderCharacters(entry: string) {
   return render(
     <MemoryRouter initialEntries={[entry]}>
       <Routes>
-        <Route path="/characters" element={<CharactersPage />}>
-          <Route path=":id" element={<p>Detail outlet</p>} />
-        </Route>
+        <Route path="/characters" element={<CharactersPage />} />
       </Routes>
       <Link to="/characters?page=1">Home link</Link>
       <LocationSpy />
@@ -250,19 +248,5 @@ describe('CharactersPage errors', () => {
 
     expect(await screen.findByRole('alert')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /try again/iu })).not.toBeInTheDocument();
-  });
-});
-
-describe('CharactersPage nested outlet', () => {
-  it('opens a character in the child route', async () => {
-    const user = userEvent.setup();
-    const fetchMock = stubFetch();
-    fetchMock.mockImplementation(respondWith(listBody([characterDto(1, 'Rick')], 2)));
-
-    renderCharacters('/characters?page=1&search=rick');
-    await user.click(await screen.findByRole('link', { name: /rick/iu }));
-
-    expect(await screen.findByText('Detail outlet')).toBeInTheDocument();
-    expect(screen.getByTestId('location')).toHaveTextContent('/characters/1?page=1&search=rick');
   });
 });

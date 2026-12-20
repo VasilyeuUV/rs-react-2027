@@ -27,31 +27,40 @@ function toCharacterError(error: unknown): LoadedState {
   };
 }
 
-export function useCharacter(id: string) {
+export function useCharacter(id?: string) {
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState<LoadedResult | null>(null);
-  const requestKey = `${id}|${attempt}`;
 
   useEffect(() => {
+    if (id === undefined) return;
+
+    const characterId = id;
     const controller = new AbortController();
+    const key = `${characterId}|${attempt}`;
 
     const load = async () => {
       try {
-        const data = await fetchCharacter(id, controller.signal);
+        const data = await fetchCharacter(characterId, controller.signal);
         if (controller.signal.aborted) return;
-        setResult({ key: requestKey, state: { status: 'success', data } });
+        setResult({ key, state: { status: 'success', data } });
       } catch (error) {
         if (controller.signal.aborted) return;
-        setResult({ key: requestKey, state: toCharacterError(error) });
+        setResult({ key, state: toCharacterError(error) });
       }
     };
     void load();
 
     return () => controller.abort();
-  }, [id, requestKey]);
+  }, [id, attempt]);
 
-  const state: CharacterState =
-    result !== null && result.key === requestKey ? result.state : { status: 'loading' };
+  let state: CharacterState;
+  if (id === undefined) {
+    state = { status: 'error', message: 'Character not found.', retryable: false };
+  } else if (result !== null && result.key === `${id}|${attempt}`) {
+    state = result.state;
+  } else {
+    state = { status: 'loading' };
+  }
 
   return { state, retry: () => setAttempt((value) => value + 1) };
 }

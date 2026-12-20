@@ -45,8 +45,12 @@ export function CharactersPage() {
     <section className="characters-page">
       <h2>Characters</h2>
       <SearchForm key={search} search={search} onSearch={handleSearch} />
-      <CharactersResults state={state} page={page} search={search} onRetry={retry} />
-      <Outlet />
+      <div className="characters-layout">
+        <div className="characters-list">
+          <CharactersResults state={state} page={page} search={search} onRetry={retry} />
+        </div>
+        <Outlet />
+      </div>
     </section>
   );
 }
