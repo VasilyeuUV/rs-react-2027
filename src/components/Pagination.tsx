@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 import { buildQuery } from '../utils/query';
+import './Pagination.css';
 
 interface PaginationProps {
   page: number;

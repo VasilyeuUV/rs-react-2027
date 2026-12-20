@@ -187,3 +187,22 @@ describe('CharacterDetails and list navigation', () => {
     expect(screen.queryByRole('heading', { name: 'Detail Rick' })).not.toBeInTheDocument();
   });
 });
+
+describe('CharacterDetails page state', () => {
+  it('marks the section as detail-open while a character is shown', async () => {
+    const user = userEvent.setup();
+    stubApi(characterDto(1, 'Detail Rick'));
+
+    const { container } = renderCharacters('/characters?page=1');
+    const pageSection = container.querySelector('.characters-page');
+    if (!pageSection) throw new Error('Characters page section not found');
+
+    expect(pageSection).not.toHaveClass('is-detail-open');
+
+    await user.click(await screen.findByRole('link', { name: /list card/iu }));
+    expect(pageSection).toHaveClass('is-detail-open');
+
+    await user.click(screen.getByRole('link', { name: /close details/iu }));
+    expect(pageSection).not.toHaveClass('is-detail-open');
+  });
+});

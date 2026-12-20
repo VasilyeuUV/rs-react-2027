@@ -1,0 +1,42 @@
+.about-page {
+  max-width: 900px;
+}
+
+.about-page h2 {
+  margin: 0 0 0.5rem;
+}
+
+.about-page__lead {
+  margin: 0 0 1rem;
+  color: var(--muted);
+}
+
+.about-page__cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1rem;
+}
+
+.info-card {
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+
+.info-card h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+
+.info-card p {
+  margin: 0;
+  color: var(--text-soft);
+}
+
+@media (max-width: 600px) {
+  .about-page__cards {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,6 +1,7 @@
 import { Link, useLocation, useParams } from 'react-router';
 import { useCharacter } from '../hooks/useCharacter';
 import type { Character } from '../types/character';
+import './CharacterDetails.css';
 
 export function CharacterDetails() {
   const { id } = useParams();

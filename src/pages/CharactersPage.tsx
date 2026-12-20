@@ -1,13 +1,15 @@
 import { useEffect } from 'react';
-import { Outlet, useSearchParams } from 'react-router';
+import { Outlet, useParams, useSearchParams } from 'react-router';
 import { CharactersResults } from '../components/CharactersResults';
 import { SearchForm } from '../components/SearchForm';
 import { useCharacters } from '../hooks/useCharacters';
 import { parsePage } from '../utils/parsePage';
 import { buildQuery } from '../utils/query';
+import './CharactersPage.css';
 
 export function CharactersPage() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const { id } = useParams();
   const parsedPage = parsePage(searchParams.get('page'));
   const page = parsedPage ?? 1;
   const rawSearch = searchParams.get('search') ?? '';
@@ -42,7 +44,7 @@ export function CharactersPage() {
   };
 
   return (
-    <section className="characters-page">
+    <section className={id ? 'characters-page is-detail-open' : 'characters-page'}>
       <h2>Characters</h2>
       <SearchForm key={search} search={search} onSearch={handleSearch} />
       <div className="characters-layout">

@@ -2,6 +2,7 @@ import type { CharactersState } from '../hooks/useCharacters';
 import { buildQuery } from '../utils/query';
 import { CharacterCard } from './CharacterCard';
 import { Pagination } from './Pagination';
+import './CharactersResults.css';
 
 interface CharactersResultsProps {
   state: CharactersState;

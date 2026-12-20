@@ -1,0 +1,51 @@
+.character-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.character-list > li {
+  display: flex;
+}
+
+.status {
+  display: block;
+  padding: 0.75rem 0;
+}
+
+.error-message {
+  padding: 0.75rem 0;
+  color: var(--danger);
+}
+
+.error-message p {
+  margin: 0 0 0.5rem;
+}
+
+.error-message button {
+  padding: 0.55rem 0.95rem;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--on-accent);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.error-message button:hover {
+  background: var(--accent-dark);
+  border-color: var(--accent-dark);
+}
+
+@media (max-width: 600px) {
+  .character-list {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  }
+}

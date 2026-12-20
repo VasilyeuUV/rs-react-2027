@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 import type { Character } from '../types/character';
+import './CharacterCard.css';
 
 interface CharacterCardProps {
   character: Character;
