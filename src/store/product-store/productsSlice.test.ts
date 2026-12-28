@@ -1,9 +1,9 @@
 import { PRODUCTS_FIXTURE } from '../../data/local/products.fixture';
 import type { ProductRepository } from '../../data/repository/productRepository';
 import { createAppStore } from '../store';
-import { PRODUCTS_STATUS } from './productsConstants';
-import { loadProducts } from './productsSlice';
 import { selectProducts, selectProductsError, selectProductsStatus } from './productsSelectors';
+import { PRODUCTS_ERROR_MESSAGES, PRODUCTS_STATUS } from './productsConstants';
+import { loadProducts, productsReducer } from './productsSlice';
 
 function createStoreWithRepository(productRepository: ProductRepository) {
   return createAppStore({ productRepository });
@@ -108,5 +108,17 @@ describe('productsSlice retry after failure', () => {
     expect(calls).toBe(2);
     expect(store.getState().products.status).toBe(PRODUCTS_STATUS.ready);
     expect(store.getState().products.error).toBeNull();
+  });
+});
+
+describe('productsSlice rejected fallback', () => {
+  it('uses the fallback message when the error has no message', () => {
+    const state = productsReducer(undefined, {
+      type: loadProducts.rejected.type,
+      error: { name: 'Error' },
+    });
+
+    expect(state.status).toBe(PRODUCTS_STATUS.error);
+    expect(state.error).toBe(PRODUCTS_ERROR_MESSAGES.loadFailed);
   });
 });
