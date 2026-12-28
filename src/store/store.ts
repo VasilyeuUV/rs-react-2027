@@ -2,6 +2,8 @@ import { combineReducers, configureStore } from '@reduxjs/toolkit';
 import type { ProductRepository } from '../data/repository/productRepository';
 import { productsReducer } from './product-store/productsSlice';
 import { PRODUCTS_SLICE_NAME } from './product-store/productsConstants';
+import { cartReducer } from './cart-store/cartSlice';
+import { CART_SLICE_NAME } from './cart-store/cartConstants';
 
 export interface AppDependencies {
   readonly productRepository: ProductRepository;
@@ -9,6 +11,7 @@ export interface AppDependencies {
 
 const rootReducer = combineReducers({
   [PRODUCTS_SLICE_NAME]: productsReducer,
+  [CART_SLICE_NAME]: cartReducer,
 });
 
 export type RootState = ReturnType<typeof rootReducer>;

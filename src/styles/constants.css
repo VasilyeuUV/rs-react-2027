@@ -1,15 +1,44 @@
 :root {
+  --color-accent: #2563eb;
+  --color-accent-contrast: #ffffff;
+  --color-accent-hover: #1d4ed8;
   --color-bg: #ffffff;
-  --color-text: #1f2937;
   --color-border: #e5e7eb;
+  --color-danger: #dc2626;
+  --color-danger-hover: #b91c1c;
   --color-muted: #6b7280;
   --color-surface-muted: #f3f4f6;
+  --color-text: #1f2937;
 
+  --font-size-button-sm: 0.75rem;
+  --font-size-button-md: 0.875rem;
+  --font-size-button-lg: 1rem;
   --font-size-site-title: 1.25rem;
   --font-size-page-title: 2rem;
   --font-size-product-title: 1rem;
   --font-size-product-category: 0.875rem;
   --font-size-product-fallback: 3rem;
+
+  --button-display: inline-flex;
+  --button-align-items: center;
+  --button-justify-content: center;
+  --button-border-width: 1px;
+  --button-border-style: solid;
+  --button-border-color: transparent;
+  --button-font-family: inherit;
+  --button-font-weight: 600;
+  --button-line-height: 1.2;
+  --button-white-space: nowrap;
+  --button-cursor: pointer;
+  --button-disabled-cursor: not-allowed;
+  --button-disabled-opacity: 0.5;
+  --button-focus-outline-width: 2px;
+  --button-focus-outline-offset: 2px;
+  --button-focus-outline-style: solid;
+  --button-full-width: 100%;
+  --button-padding-sm: 0.25rem var(--space-sm);
+  --button-padding-md: var(--space-sm) var(--layout-gap);
+  --button-padding-lg: 0.75rem 1.25rem;
 
   --icon-size: 1.5rem;
 
@@ -18,16 +47,24 @@
   --layout-max-width: 1440px;
   --layout-gap: 1rem;
 
+  --radius-button: 8px;
+  --radius-card: 12px;
+
+  --space-sm: 0.5rem;
+  --space-xs: 0.25rem;
+
+  --transition-fast: 0.25s ease;
+
+  --cart-summary-width: 320px;
+  --cart-item-media-size: 96px;
+  --cart-item-controls-width: 10rem;
+  --cart-item-close-size: 2rem;
+  --cart-item-close-offset: var(--space-sm);
+  --cart-item-close-icon-size: 1rem;
+  --shadow-card-hover: 0 8px 24px rgb(0 0 0 / 18%);
+
   --product-card-min-width: 240px;
   --product-image-aspect-ratio: 4 / 3;
   --product-title-min-height: 4.05em;
   --product-image-hover-scale: 1.08;
-
-  --radius-card: 12px;
-
-  --shadow-card-hover: 0 8px 24px rgb(0 0 0 / 18%);
-
-  --space-sm: 0.5rem;
-
-  --transition-fast: 0.25s ease;
 }

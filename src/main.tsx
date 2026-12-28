@@ -18,6 +18,7 @@ import { App } from './ui/app/App.tsx';
 import { Provider } from 'react-redux';
 import { createProductRepository } from './data/repository/createProductRepository';
 import { createAppStore } from './store/store';
+import { persistCart, readCartState } from './store/cart-store/cartStorage';
 import { BrowserRouter } from 'react-router';
 import './index.css';
 
@@ -28,9 +29,16 @@ if (!rootElement) {
   throw new Error('Root element #root was not found in index.html');
 }
 
-const store = createAppStore({
-  productRepository: createProductRepository(),
-});
+const store = createAppStore(
+  {
+    productRepository: createProductRepository(),
+  },
+  {
+    cart: readCartState(),
+  },
+);
+
+persistCart(store);
 
 createRoot(rootElement).render(
   <StrictMode>

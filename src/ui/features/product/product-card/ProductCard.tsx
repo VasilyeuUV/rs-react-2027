@@ -16,8 +16,10 @@ export function ProductCard({ product, action }: ProductCardProps) {
       <div className={styles.body}>
         <h2 className={styles.title}>{product.title}</h2>
         <p className={styles.category}>{product.category}</p>
-        <p className={styles.price}>{formatPriceCents(product.priceCents)}</p>
-        {action ? <div className={styles.actions}>{action}</div> : null}
+        <div className={styles.footer}>
+          <p className={styles.price}>{formatPriceCents(product.priceCents)}</p>
+          {action ? <div className={styles.actions}>{action}</div> : null}
+        </div>
       </div>
     </article>
   );

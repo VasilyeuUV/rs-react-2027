@@ -6,8 +6,9 @@ import {
   selectProductsError,
   selectProductsStatus,
 } from '../../../store/product-store/productsSelectors';
-import { CatalogGrid } from './catalog-grid/CatalogGrid';
+import { AddToCartButton } from '../../features/cart/add-to-cart-button/AddToCartButton';
 import { PRODUCTS_UI_TEXT } from '../../features/product/productsUiConstants';
+import { CatalogGrid } from './catalog-grid/CatalogGrid';
 import styles from './CatalogPage.module.css';
 
 export function CatalogPage() {
@@ -26,7 +27,12 @@ export function CatalogPage() {
   } else if (status === PRODUCTS_STATUS.ready) {
     content =
       products.length > 0 ? (
-        <CatalogGrid products={products} />
+        <CatalogGrid
+          products={products}
+          renderAction={(product) => (
+            <AddToCartButton productId={product.id} productTitle={product.title} />
+          )}
+        />
       ) : (
         <p className={styles.message}>{PRODUCTS_UI_TEXT.empty}</p>
       );
