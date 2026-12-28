@@ -1,0 +1,16 @@
+:root {
+  --color-bg: #ffffff;
+  --color-text: #1f2937;
+  --color-border: #e5e7eb;
+
+  --font-size-site-title: 1.25rem;
+
+  --layout-padding-block: 1.5rem;
+  --layout-padding-inline: 1rem;
+  --layout-max-width: 1440px;
+  --layout-gap: 1rem;
+
+  --space-sm: 0.5rem;
+
+  --icon-size: 1.5rem;
+}

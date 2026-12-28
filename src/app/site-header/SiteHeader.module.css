@@ -1,0 +1,7 @@
+.content {
+  display: flex;
+  align-items: center;
+  max-width: var(--layout-max-width);
+  margin: 0 auto;
+  padding: var(--layout-padding-block) var(--layout-padding-inline);
+}

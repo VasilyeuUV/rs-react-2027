@@ -14,10 +14,14 @@
  */
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { App } from './App.tsx';
+import { App } from './app/App.tsx';
 import { Provider } from 'react-redux';
 import { createProductRepository } from './data/repository/createProductRepository';
 import { createAppStore } from './store/store';
+import { BrowserRouter } from 'react-router';
+import './index.css';
+
+const basename = import.meta.env.BASE_URL.replace(/\/$/u, '') || '/';
 
 const rootElement = document.querySelector('#root');
 if (!rootElement) {
@@ -31,7 +35,9 @@ const store = createAppStore({
 createRoot(rootElement).render(
   <StrictMode>
     <Provider store={store}>
-      <App />
+      <BrowserRouter basename={basename}>
+        <App />
+      </BrowserRouter>
     </Provider>
   </StrictMode>,
 );
