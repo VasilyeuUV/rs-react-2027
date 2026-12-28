@@ -9,6 +9,7 @@ import { stubProductsApi } from './stubProductsApi';
 const product = PRODUCTS_FIXTURE[0];
 
 test.beforeEach(async ({ page }) => {
+  await stubProductsApi(page);
   await page.goto('/');
 });
 
@@ -51,7 +52,7 @@ test('removes one item and clears the cart', async ({ page }) => {
   await expect(page.getByRole('link', { name: /^Cart: 0/u })).toBeVisible();
 });
 
-test.beforeEach(async ({ page }) => {
-  await stubProductsApi(page);
-  await page.goto('/');
+test('opens the cart directly', async ({ page }) => {
+  await page.goto('/cart');
+  await expect(page.getByRole('heading', { name: CART_UI_TEXT.title })).toBeVisible();
 });

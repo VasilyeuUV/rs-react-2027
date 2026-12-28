@@ -2,6 +2,10 @@ import { test, expect } from '@playwright/test';
 import { THEME, THEME_STORAGE_KEY, THEME_UI_TEXT } from '../src/ui/theme/themeConstants';
 import { stubProductsApi } from './stubProductsApi';
 
+test.beforeEach(async ({ page }) => {
+  await stubProductsApi(page);
+});
+
 test('toggles the theme and persists the user choice', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' });
   await page.goto('/');
@@ -33,8 +37,4 @@ test('uses the system theme when no choice is stored', async ({ page }) => {
   await expect
     .poll(() => page.evaluate((key) => localStorage.getItem(key), THEME_STORAGE_KEY))
     .toBeNull();
-});
-
-test.beforeEach(async ({ page }) => {
-  await stubProductsApi(page);
 });
