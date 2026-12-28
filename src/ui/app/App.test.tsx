@@ -1,0 +1,55 @@
+import { render, screen, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
+import { Provider } from 'react-redux';
+import { PRODUCTS_FIXTURE } from '../../data/local/products.fixture';
+import { createAppStore } from '../../store/store';
+import { App } from './App';
+import { SITE } from '../../configs/siteConfig';
+
+function renderApp() {
+  const store = createAppStore({
+    productRepository: {
+      getAll: () => Promise.resolve(PRODUCTS_FIXTURE),
+    },
+  });
+
+  render(
+    <Provider store={store}>
+      <MemoryRouter>
+        <App />
+      </MemoryRouter>
+    </Provider>,
+  );
+}
+
+describe('App', () => {
+  it('renders the site shell', async () => {
+    renderApp();
+
+    const header = screen.getByRole('banner');
+    const footer = screen.getByRole('contentinfo');
+
+    expect(within(header).getByText(SITE.name)).toBeInTheDocument();
+    expect(screen.getByRole('main')).toBeInTheDocument();
+    expect(within(footer).getByText(new RegExp(String(SITE.year), 'u'))).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: PRODUCTS_FIXTURE[0].title }),
+    ).toBeInTheDocument();
+  });
+
+  it('links to the repository and task specification', async () => {
+    renderApp();
+    await screen.findByRole('heading', { name: PRODUCTS_FIXTURE[0].title });
+
+    const footer = screen.getByRole('contentinfo');
+
+    expect(within(footer).getByRole('link', { name: SITE.github.label })).toHaveAttribute(
+      'href',
+      SITE.github.url,
+    );
+    expect(within(footer).getByRole('link', { name: SITE.task.label })).toHaveAttribute(
+      'href',
+      SITE.task.url,
+    );
+  });
+});
