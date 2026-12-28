@@ -6,6 +6,7 @@ import { createAppStore } from '../../store/store';
 import { App } from './App';
 import { SITE } from '../../configs/siteConfig';
 import { CART_UI_TEXT } from '../features/cart/cartUiConstants';
+import { ThemeProvider } from '../theme/theme-provider/ThemeProvider';
 
 function renderApp() {
   const store = createAppStore({
@@ -16,9 +17,11 @@ function renderApp() {
 
   render(
     <Provider store={store}>
-      <MemoryRouter>
-        <App />
-      </MemoryRouter>
+      <ThemeProvider>
+        <MemoryRouter>
+          <App />
+        </MemoryRouter>
+      </ThemeProvider>
     </Provider>,
   );
 }
