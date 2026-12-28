@@ -1,10 +1,11 @@
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { Provider } from 'react-redux';
 import { PRODUCTS_FIXTURE } from '../../data/local/products.fixture';
 import { createAppStore } from '../../store/store';
 import { App } from './App';
 import { SITE } from '../../configs/siteConfig';
+import { CART_UI_TEXT } from '../features/cart/cartUiConstants';
 
 function renderApp() {
   const store = createAppStore({
@@ -51,5 +52,20 @@ describe('App', () => {
       'href',
       SITE.task.url,
     );
+  });
+
+  it('navigates to the cart and back to the catalog', async () => {
+    renderApp();
+    await screen.findByRole('heading', { name: PRODUCTS_FIXTURE[0].title });
+
+    expect(screen.queryByRole('link', { name: SITE.navigation.catalog })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('link', { name: /^Cart:/u }));
+    expect(await screen.findByRole('heading', { name: CART_UI_TEXT.title })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('link', { name: SITE.navigation.catalog }));
+    expect(
+      await screen.findByRole('heading', { name: PRODUCTS_FIXTURE[0].title }),
+    ).toBeInTheDocument();
   });
 });
