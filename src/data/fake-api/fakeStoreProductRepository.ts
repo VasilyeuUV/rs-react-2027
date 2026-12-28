@@ -1,15 +1,19 @@
 import type { Product } from '../../domain/product';
 import { parseUrl } from '../../types/url-type/url';
 import type { ProductRepository } from '../repository/productRepository';
-import { FAKE_STORE_PRODUCTS_URL } from './fakeStoreApiConstants';
+import { FAKE_STORE_PRODUCTS_URL, FAKE_STORE_ERROR_MESSAGES } from './fakeStoreApiConstants';
+
+function isOffline(): boolean {
+  return typeof navigator !== 'undefined' && navigator.onLine === false;
+}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
 }
 
-function parseProduct(value: unknown): Product {
+function parseProduct(value: unknown, index: number): Product {
   if (!isRecord(value)) {
-    throw new Error('Invalid product payload');
+    throw new Error(`Invalid product payload at index ${index}: expected an object`);
   }
 
   const { id, title, price, category, image } = value;
@@ -24,7 +28,9 @@ function parseProduct(value: unknown): Product {
     price < 0 ||
     typeof category !== 'string'
   ) {
-    throw new Error('Invalid product payload');
+    throw new Error(
+      `Invalid product payload at index ${index}: id, title, price, or category is invalid`,
+    );
   }
 
   return {
@@ -39,9 +45,27 @@ function parseProduct(value: unknown): Product {
 export function createFakeStoreProductRepository(): ProductRepository {
   return {
     getAll: async (signal) => {
-      const response = await fetch(FAKE_STORE_PRODUCTS_URL, { signal });
+      if (isOffline()) {
+        throw new Error(FAKE_STORE_ERROR_MESSAGES.offline);
+      }
+
+      let response: Response;
+
+      try {
+        response = await fetch(FAKE_STORE_PRODUCTS_URL, { signal });
+      } catch {
+        if (isOffline()) {
+          throw new Error(FAKE_STORE_ERROR_MESSAGES.offline);
+        }
+
+        throw new Error(FAKE_STORE_ERROR_MESSAGES.requestFailed);
+      }
 
       if (!response.ok) {
+        if (response.status === 429) {
+          throw new Error(FAKE_STORE_ERROR_MESSAGES.rateLimited);
+        }
+
         throw new Error(`Products request failed with status ${response.status}`);
       }
 
@@ -51,7 +75,7 @@ export function createFakeStoreProductRepository(): ProductRepository {
         throw new TypeError('Products response is not an array');
       }
 
-      return payload.map((item) => parseProduct(item));
+      return payload.map((item, index) => parseProduct(item, index));
     },
   };
 }
