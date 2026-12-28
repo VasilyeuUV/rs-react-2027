@@ -1,4 +1,3 @@
-// src/ui/app/App.tsx
 import { useEffect } from 'react';
 import { Route, Routes } from 'react-router';
 import { CatalogPage } from '../pages/catalog-page/CatalogPage';

@@ -10,7 +10,7 @@ export const SITE = {
     icon: `${ICONS_PATH}github.svg`,
   },
   task: {
-    label: 'ТЗ',
+    label: 'Tech Spec',
     url: 'https://github.com/rolling-scopes-school/tasks/blob/master/react/modules/tasks/task-3-state-management.md',
     icon: `${ICONS_PATH}rs-school.svg`,
   },

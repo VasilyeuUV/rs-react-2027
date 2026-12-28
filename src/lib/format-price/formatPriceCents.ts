@@ -1,4 +1,3 @@
-// src/lib/formatPriceCents.ts
 const PRICE_LOCALE = 'en-US';
 const PRICE_CURRENCY = 'USD';
 const CENTS_PER_UNIT = 100;
