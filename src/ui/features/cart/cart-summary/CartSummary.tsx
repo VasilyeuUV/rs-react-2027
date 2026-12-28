@@ -1,13 +1,17 @@
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { Link } from 'react-router';
+import { SITE_ASSETS } from '../../../../configs/siteAssets';
 import { formatPriceCents } from '../../../../lib/format-price/formatPriceCents';
 import { useAppSelector } from '../../../../store/hooks';
 import { selectCartCount, selectCartTotalCents } from '../../../../store/cart-store/cartSelectors';
 import { selectProductsStatus } from '../../../../store/product-store/productsSelectors';
 import { PRODUCTS_STATUS } from '../../../../store/product-store/productsConstants';
 import { CART_UI_TEXT } from '../cartUiConstants';
-import { SITE_ASSETS } from '../../../../configs/siteAssets';
 import styles from './CartSummary.module.css';
+
+const cartIconStyle = {
+  '--cart-icon-url': `url("${SITE_ASSETS.cartIcon}")`,
+} as CSSProperties;
 
 export function CartSummary() {
   const [isIconBroken, setIsIconBroken] = useState(false);
@@ -24,12 +28,16 @@ export function CartSummary() {
       {isIconBroken ? (
         <span>{CART_UI_TEXT.cart}</span>
       ) : (
-        <img
-          className={styles.icon}
-          src={SITE_ASSETS.cartIcon}
-          alt=""
-          onError={() => setIsIconBroken(true)}
-        />
+        <>
+          <span className={styles.icon} style={cartIconStyle} aria-hidden="true" />
+          <img
+            className={styles.probe}
+            src={SITE_ASSETS.cartIcon}
+            alt=""
+            aria-hidden="true"
+            onError={() => setIsIconBroken(true)}
+          />
+        </>
       )}
       <span className={styles.count}>{count}</span>
       {total === null ? null : <span className={styles.total}>{total}</span>}

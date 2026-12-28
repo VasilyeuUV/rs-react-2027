@@ -20,6 +20,7 @@ import { createProductRepository } from './data/repository/createProductReposito
 import { createAppStore } from './store/store';
 import { persistCart, readCartState } from './store/cart-store/cartStorage';
 import { BrowserRouter } from 'react-router';
+import { ThemeProvider } from './ui/theme/theme-provider/ThemeProvider';
 import './index.css';
 
 const basename = import.meta.env.BASE_URL.replace(/\/$/u, '') || '/';
@@ -42,10 +43,12 @@ persistCart(store);
 
 createRoot(rootElement).render(
   <StrictMode>
-    <Provider store={store}>
-      <BrowserRouter basename={basename}>
-        <App />
-      </BrowserRouter>
-    </Provider>
+    <ThemeProvider>
+      <Provider store={store}>
+        <BrowserRouter basename={basename}>
+          <App />
+        </BrowserRouter>
+      </Provider>
+    </ThemeProvider>
   </StrictMode>,
 );

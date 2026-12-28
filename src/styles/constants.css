@@ -1,14 +1,16 @@
 :root {
-  --color-accent: #2563eb;
-  --color-accent-contrast: #ffffff;
-  --color-accent-hover: #1d4ed8;
-  --color-bg: #ffffff;
-  --color-border: #e5e7eb;
-  --color-danger: #dc2626;
-  --color-danger-hover: #b91c1c;
-  --color-muted: #6b7280;
-  --color-surface-muted: #f3f4f6;
-  --color-text: #1f2937;
+  color-scheme: light dark;
+
+  --color-accent: light-dark(#2563eb, #60a5fa);
+  --color-accent-contrast: light-dark(#ffffff, #0f172a);
+  --color-accent-hover: light-dark(#1d4ed8, #93c5fd);
+  --color-bg: light-dark(#ffffff, #0f172a);
+  --color-border: light-dark(#e5e7eb, #334155);
+  --color-danger: light-dark(#dc2626, #f87171);
+  --color-danger-hover: light-dark(#b91c1c, #fca5a5);
+  --color-muted: light-dark(#6b7280, #94a3b8);
+  --color-surface-muted: light-dark(#f3f4f6, #1e293b);
+  --color-text: light-dark(#1f2937, #f8fafc);
 
   --font-size-button-sm: 0.75rem;
   --font-size-button-md: 0.875rem;
@@ -18,27 +20,6 @@
   --font-size-product-title: 1rem;
   --font-size-product-category: 0.875rem;
   --font-size-product-fallback: 3rem;
-
-  --button-display: inline-flex;
-  --button-align-items: center;
-  --button-justify-content: center;
-  --button-border-width: 1px;
-  --button-border-style: solid;
-  --button-border-color: transparent;
-  --button-font-family: inherit;
-  --button-font-weight: 600;
-  --button-line-height: 1.2;
-  --button-white-space: nowrap;
-  --button-cursor: pointer;
-  --button-disabled-cursor: not-allowed;
-  --button-disabled-opacity: 0.5;
-  --button-focus-outline-width: 2px;
-  --button-focus-outline-offset: 2px;
-  --button-focus-outline-style: solid;
-  --button-full-width: 100%;
-  --button-padding-sm: 0.25rem var(--space-sm);
-  --button-padding-md: var(--space-sm) var(--layout-gap);
-  --button-padding-lg: 0.75rem 1.25rem;
 
   --icon-size: 1.5rem;
 
@@ -61,10 +42,20 @@
   --cart-item-close-size: 2rem;
   --cart-item-close-offset: var(--space-sm);
   --cart-item-close-icon-size: 1rem;
-  --shadow-card-hover: 0 8px 24px rgb(0 0 0 / 18%);
+  --shadow-card-hover:
+    0 8px 24px light-dark(rgb(0 0 0 / 18%), rgb(0 0 0 / 55%)),
+    0 0 18px light-dark(transparent, rgb(178 191 209 / 28%));
 
   --product-card-min-width: 240px;
   --product-image-aspect-ratio: 4 / 3;
   --product-title-min-height: 4.05em;
   --product-image-hover-scale: 1.08;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
 }

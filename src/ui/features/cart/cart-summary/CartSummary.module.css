@@ -1,4 +1,5 @@
 .link {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: var(--space-sm);
@@ -6,24 +7,25 @@
 }
 
 .icon {
+  display: block;
   flex: 0 0 auto;
   width: var(--icon-size);
   height: var(--icon-size);
+  background-color: currentColor;
+  -webkit-mask-image: var(--cart-icon-url);
+  mask-image: var(--cart-icon-url);
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: contain;
+  mask-size: contain;
 }
 
-.count {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 1.5rem;
-  padding: 0 var(--space-sm);
-  border-radius: 999px;
-  background: var(--color-accent);
-  color: var(--color-accent-contrast);
-  font-size: var(--font-size-product-category);
-}
-
-.total {
-  font-weight: 700;
-  white-space: nowrap;
+.probe {
+  position: absolute;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  pointer-events: none;
 }
