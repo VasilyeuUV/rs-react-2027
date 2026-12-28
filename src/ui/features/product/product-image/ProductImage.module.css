@@ -1,0 +1,30 @@
+.media {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  flex: 0 0 auto;
+  aspect-ratio: var(--product-image-aspect-ratio);
+  overflow: hidden;
+  background: var(--color-surface-muted);
+}
+
+.image {
+  display: block;
+  width: var(--product-image-fit-size, 92%);
+  height: var(--product-image-fit-size, 92%);
+  object-fit: contain;
+}
+
+.fallback {
+  display: block;
+  font-size: var(--font-size-product-fallback);
+  line-height: 1;
+}
+
+.image,
+.fallback {
+  transform: scale(var(--product-image-scale, 1));
+  transform-origin: center;
+  transition: transform var(--transition-fast);
+}

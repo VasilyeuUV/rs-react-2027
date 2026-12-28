@@ -1,0 +1,110 @@
+.item {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--cart-item-media-size) minmax(0, 1fr) var(--cart-item-controls-width);
+  grid-template-areas: 'media info actions';
+  align-items: stretch;
+  gap: var(--layout-gap);
+  padding: var(--layout-gap);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-bg);
+}
+
+.media {
+  grid-area: media;
+  width: var(--cart-item-media-size);
+}
+
+.placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: var(--product-image-aspect-ratio);
+  background: var(--color-surface-muted);
+  border-radius: var(--radius-card);
+  font-size: var(--font-size-product-fallback);
+}
+
+.info {
+  grid-area: info;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--font-size-product-title);
+  line-height: 1.35;
+}
+
+.price {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: var(--font-size-product-category);
+}
+
+.actions {
+  grid-area: actions;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  width: 100%;
+}
+
+.controls {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-sm);
+  width: 100%;
+}
+
+.total {
+  margin: 0;
+  font-weight: 700;
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.actions .close {
+  width: var(--cart-item-close-size);
+  height: var(--cart-item-close-size);
+  padding: 0;
+}
+
+.closeIcon {
+  width: var(--cart-item-close-icon-size);
+  height: var(--cart-item-close-icon-size);
+}
+
+@media (max-width: 800px) {
+  .item {
+    grid-template-columns: var(--cart-item-media-size) minmax(0, 1fr);
+    grid-template-areas:
+      'media info'
+      'actions actions';
+  }
+
+  .info {
+    padding-right: calc(var(--cart-item-close-size) + var(--cart-item-close-offset));
+  }
+
+  .actions {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: flex-end;
+  }
+
+  .actions .close {
+    position: absolute;
+    top: var(--cart-item-close-offset);
+    right: var(--cart-item-close-offset);
+  }
+}

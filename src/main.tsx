@@ -14,15 +14,41 @@
  */
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { App } from './App.tsx';
+import { App } from './ui/app/App.tsx';
+import { Provider } from 'react-redux';
+import { createProductRepository } from './data/repository/createProductRepository';
+import { createAppStore } from './store/store';
+import { persistCart, readCartState } from './store/cart-store/cartStorage';
+import { BrowserRouter } from 'react-router';
+import { ThemeProvider } from './ui/theme/theme-provider/ThemeProvider';
+import './index.css';
+
+const basename = import.meta.env.BASE_URL.replace(/\/$/u, '') || '/';
 
 const rootElement = document.querySelector('#root');
 if (!rootElement) {
   throw new Error('Root element #root was not found in index.html');
 }
 
+const store = createAppStore(
+  {
+    productRepository: createProductRepository(),
+  },
+  {
+    cart: readCartState(),
+  },
+);
+
+persistCart(store);
+
 createRoot(rootElement).render(
   <StrictMode>
-    <App />
+    <ThemeProvider>
+      <Provider store={store}>
+        <BrowserRouter basename={basename}>
+          <App />
+        </BrowserRouter>
+      </Provider>
+    </ThemeProvider>
   </StrictMode>,
 );

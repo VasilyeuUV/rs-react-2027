@@ -1,0 +1,62 @@
+:root {
+  color-scheme: light dark;
+
+  --color-accent: light-dark(#2563eb, #60a5fa);
+  --color-accent-contrast: light-dark(#ffffff, #0f172a);
+  --color-accent-hover: light-dark(#1d4ed8, #93c5fd);
+  --color-bg: light-dark(#ffffff, #0f172a);
+  --color-border: light-dark(#e5e7eb, #334155);
+  --color-danger: light-dark(#dc2626, #f87171);
+  --color-danger-hover: light-dark(#b91c1c, #fca5a5);
+  --color-muted: light-dark(#6b7280, #94a3b8);
+  --color-surface-muted: light-dark(#f3f4f6, #1e293b);
+  --color-text: light-dark(#1f2937, #f8fafc);
+
+  --font-size-button-sm: 0.75rem;
+  --font-size-button-md: 0.875rem;
+  --font-size-button-lg: 1rem;
+  --font-size-site-title: 1.25rem;
+  --font-size-page-title: 2rem;
+  --font-size-product-title: 1rem;
+  --font-size-product-category: 0.875rem;
+  --font-size-product-fallback: 3rem;
+
+  --icon-size: 1.5rem;
+
+  --layout-padding-block: 1.5rem;
+  --layout-padding-inline: 1rem;
+  --layout-max-width: 1440px;
+  --layout-gap: 1rem;
+
+  --radius-button: 8px;
+  --radius-card: 12px;
+
+  --space-sm: 0.5rem;
+  --space-xs: 0.25rem;
+
+  --transition-fast: 0.25s ease;
+
+  --cart-summary-width: 320px;
+  --cart-item-media-size: 96px;
+  --cart-item-controls-width: 10rem;
+  --cart-item-close-size: 2rem;
+  --cart-item-close-offset: var(--space-sm);
+  --cart-item-close-icon-size: 1rem;
+  --shadow-card-hover:
+    0 8px 24px light-dark(rgb(0 0 0 / 18%), rgb(0 0 0 / 55%)),
+    0 0 18px light-dark(transparent, rgb(178 191 209 / 28%));
+
+  --product-card-min-width: 240px;
+  --product-image-aspect-ratio: 4 / 3;
+  --product-image-fit-size: 92%;
+  --product-image-hover-scale: 1.08;
+  --product-title-min-height: 4.05em;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}

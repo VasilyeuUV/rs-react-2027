@@ -1,157 +1,217 @@
-# RS React — Task 3 starter (State Management + Context)
+# Mini-shop — RS React Task 3
 
-A pre-configured starter for **Task 3** of the RS School React course (AI era). You build a small
-**Mini-shop** — a product list, a cart with quantities and totals, and a light/dark theme switch — with a
-**global store** (Redux Toolkit or Zustand), **React Context** for the theme, unit tests, and
-**end-to-end tests** (Playwright) — **with an AI assistant coaching you**, not writing it for you.
+Mini-shop is a small React application built for **RS School React Task 3: State Management + Context**.
+It provides a product catalogue, a cart with quantities and totals, persistent cart/theme settings, and a
+light/dark theme switch.
 
-- 📋 **What to build:** [`docs/TASK.md`](./docs/TASK.md) — full requirements, feature/points breakdown, penalties.
-- 📚 **What to read:** [`docs/`](./docs/) — the task spec plus curated theory ([`docs/state-management.md`](./docs/state-management.md), [`docs/context-api.md`](./docs/context-api.md), [`docs/router.md`](./docs/router.md))
-  and an index ([`docs/README.md`](./docs/README.md)) mapping each decision to its reading.
-- 🤖 **How the AI must help you:** [`AGENTS.md`](./AGENTS.md) — the coaching contract (canonical source:
-  `CLAUDE.md`).
-- 📝 **Your decision log:** [`CHANGELOG.md`](./CHANGELOG.md) — **mandatory** (missing = -90 points).
+- **Live demo:** <https://vasilyeuuv.github.io/rs-react-2027/state-management/>
+- **Task specification:** [`docs/TASK.md`](./docs/TASK.md)
+- **Decision log:** [`CHANGELOG.md`](./CHANGELOG.md)
+- **AI coaching contract:** [`AGENTS.md`](./AGENTS.md)
 
-## How to use this repo
+> **Important — GitHub Pages deep-link limitation**
+>
+> On the deployed GitHub Pages site, direct navigation to `/cart` or a browser reload on the cart page
+> returns **404**. Always enter the app through `/` and open the cart using the header **Cart** link.
+> The cart itself still persists in the store and in `localStorage`; the limitation is at the static-host
+> routing layer.
+>
+> Direct `/cart` navigation works locally with `pnpm dev` and `pnpm preview`, because Vite provides an SPA
+> fallback there. The shared course Pages workflow does not provide a root SPA fallback for this module.
+> The Playwright test that opens `/cart` directly runs against `vite preview` and therefore does not
+> validate the deployed Pages behaviour.
 
-1. **Create your own repository from the `rs-react-setup` template:** on GitHub, click **Use this template →
-   Create a new repository**, and tick **Include all branches** — otherwise you only get `main`.
-2. **Clone your repository**, then create your working branch **from this module's branch**:
+## Features
 
-   ```sh
-   git switch state-management
-   git switch -c state-management_your-github-account
-   pnpm install
-   ```
+- Product catalogue loaded from **FakeStore API**.
+- Redux Toolkit store for products and cart.
+- Add to cart, increment/decrement quantity, remove an item, clear the cart.
+- Cart summary in the header with total item count and total price.
+- Cart persistence across navigation and reloads through `localStorage`.
+- Theme switch implemented with **React Context**; light/dark tokens are defined once with CSS `light-dark()`.
+- Theme preference order: saved choice → system preference → light.
+- Cart and theme use separate storage keys: `mini-shop:cart:v1` and `mini-shop:theme:v1`.
+- Loading, empty, error, offline, and rate-limit states.
+- Responsive CSS Modules; no component-library dependency.
+- Unit/component tests with Vitest + React Testing Library and E2E tests with Playwright.
+- Accessibility: semantic landmarks, accessible names, `aria-pressed` on the theme toggle, and `role="alert"`
+  for catalogue errors.
 
-3. Work on your branch, commit, and push it to **your** repository.
-4. **Open a pull request from your branch into `state-management`** in your repository. That PR is what gets
-   reviewed.
+## Stack
 
-### Branch rules
-
-- Working branches are named **`{module_name}_{github_account}`** — here
-  `state-management_your-github-account`, created from `state-management`.
-- **Pull requests go into the module branch (`state-management`) only — never into `main`.**
-- Don't merge one module's work into another module's branch; each module starts from its own branch.
+| Area               | Choice                                 |
+| ------------------ | -------------------------------------- |
+| Build              | Vite                                   |
+| UI                 | React 19 + TypeScript                  |
+| State              | Redux Toolkit                          |
+| Theme              | React Context API                      |
+| Routing            | React Router                           |
+| Styling            | CSS Modules + CSS custom properties    |
+| Linting/formatting | Oxlint + Oxfmt                         |
+| Unit tests         | Vitest + React Testing Library + jsdom |
+| E2E tests          | Playwright                             |
+| Git hooks/CI       | Husky + GitHub Actions                 |
 
 ## Prerequisites
 
-- **Node.js 24** (LTS) — the version CI uses. `.nvmrc` pins it, so `nvm use` / `fnm use` picks it up.
-- **pnpm** — install it once with `corepack enable` or from <https://pnpm.io/installation>. Other package
-  managers are blocked (`only-allow pnpm`).
-- **LF line endings** — `.gitattributes` makes Git check files out with LF on every OS, which the
-  formatter expects. If your files were checked out before it was added (e.g. on Windows, where
-  `pnpm format` then flags every file), commit your work and re-checkout once:
-  `git rm --cached -r -q . && git reset --hard`.
+- **Node.js 24** (pinned by `.nvmrc`).
+- **pnpm** (`corepack enable` or the official installer).
+- LF line endings (the repository has `.gitattributes`).
 
 ## Quick start
 
 ```sh
-pnpm install     # install dependencies + set up Husky hooks
-pnpm dev         # start Vite dev server
-pnpm test        # run Vitest (unit/component) once
-pnpm coverage    # run unit tests with coverage (statements >= 80% required)
-pnpm e2e         # run Playwright end-to-end tests (builds + serves the app)
-pnpm lint        # Oxlint
-pnpm format      # Oxfmt (check); pnpm format:fix to write
-pnpm build       # type-check + production build
+pnpm install
+pnpm dev
 ```
 
-> First E2E run: `pnpm exec playwright install chromium` downloads the browser once.
+`pnpm dev` uses the FakeStore API by default. To run with the local product fixture instead:
 
-## What's already set up
-
-- **Vite + React 19 + TypeScript** (`strict`, no `any`, no `ts-ignore`).
-- **Oxlint** (`.oxlintrc.json` — recommended + React/TypeScript/jsx-a11y) as the linter.
-- **Oxfmt** (`.oxfmtrc.json`) as the formatter — one unified oxc toolchain with Oxlint.
-- **Vitest + React Testing Library + jsdom + jest-dom** for unit/component tests (a smoke test is in
-  `src/App.test.tsx` — replace it with real tests).
-- **Playwright** for end-to-end tests (config in `playwright.config.ts`, specs in `e2e/`; a smoke spec is
-  included). Vitest owns `src/**`, Playwright owns `e2e/**` — separate globs.
-- **Husky** hooks: pre-commit runs `verify:harness` + `lint` + `format`, pre-push runs
-  `verify:harness` + `test`. (E2E runs in CI, not in local hooks — browser downloads are heavy.)
-- **Per-assistant enforcement hooks** (on top of the instruction files below):
-  - **Claude Code** (`.claude/settings.json`): starts in **plan mode**, uses the course's **Coach** output
-    style (`.claude/output-styles/coach.md`, part of the system prompt), and a `UserPromptSubmit` hook
-    re-states the coaching contract each turn. Personal overrides go in `.claude/settings.local.json` (git-ignored).
-  - **Codex** (`.codex/config.toml`): a `UserPromptSubmit` hook re-injects the same contract every turn
-    (runs once you _trust_ the project in Codex).
-  - **Cursor** (`.cursor/hooks.json`): the contract is always applied via `.cursor/rules/coaching.mdc`;
-    a `beforeSubmitPrompt` hook additionally **blocks** if the instruction files have been stripped.
-- **Coaching skills** (`.claude/skills/`, mirrored to `.agents/skills/`) — see [below](#coaching-skills).
-- **Playwright MCP, opt-in** (`.mcp.json`, `.cursor/mcp.json`, `.codex/config.toml`) — see
-  [below](#browser-mcp-playwright-opt-in).
-- Optional: add **MSW** yourself if you prefer it over Vitest mocks for the network layer.
-
-## Working with your AI assistant
-
-Whichever assistant you use follows the **same** coaching rules. **[`AGENTS.md`](./AGENTS.md) is the
-cross-tool standard baseline** — the open [agents.md](https://agents.md) convention read by Codex, OpenCode,
-Kiro, Windsurf, Amazon Q, Aider, Gemini, Zed, VS Code, and more. The other files below carry the **same full
-rules** (not pointers) as redundancy for assistants that prefer their own file:
-
-| Assistant                   | Instruction file                  |
-| --------------------------- | --------------------------------- |
-| **Any tool / the standard** | `AGENTS.md`                       |
-| Claude                      | `CLAUDE.md` (canonical source)    |
-| GitHub Copilot              | `.github/copilot-instructions.md` |
-| Gemini                      | `GEMINI.md`                       |
-| Cursor                      | `.cursor/rules/coaching.mdc`      |
-
-**Using another assistant?** Whatever tool you use, point it at **`AGENTS.md`** (or `CLAUDE.md`) — the same
-coaching rules apply no matter which file loaded. Convenience hooks (plan-mode default, a per-turn reminder,
-a tamper tripwire) ship for Claude/Codex/Cursor, but the rules **don't depend on them**.
-
-The assistant will: **not** write the whole app; ask you to **plan first**; at each decision point lay out
-the **options + the criteria to weigh them + what to read** in `docs/`, then let **you choose and justify**
-(it will decline "just build it" **and** "which is better? / you decide" — it won't hand you the pick);
-and record every decision in `CHANGELOG.md`. You own the code and must be able to explain every line.
-
-> This repo ships a **coaching-harness integrity check** (`pnpm verify:harness`, run by the Husky hooks
-> and CI): it confirms the instruction files and the in-code `AI-COACH-RULES` notes are present. Removing
-> them is not the assignment — the check will fail your commit, and it's visible in review.
-
-## Coaching skills
-
-Slash-command helpers that **coach, never implement** — they report findings, point to the reading and ask
-you questions; you make the changes. You run them on purpose (`/review`, `/quiz-me`, …); the AI can suggest
-them but never triggers them by itself.
-
-| Always available      | What it does                                                                   |
-| --------------------- | ------------------------------------------------------------------------------ |
-| `/explain [concept]`  | Explains a concept with a small example unrelated to your task + where to read |
-| `/options [decision]` | Options + criteria + reading for a decision — you pick                         |
-| `/review [path]`      | Findings on your changes (severity, rule, reading) — no rewrites               |
-| `/test-ideas`         | Behaviors worth testing (Given/When/Then) — no test code                       |
-| `/debug-coach`        | Hypotheses + what to inspect — not the fix                                     |
-| `/quiz-me`, `/defend` | Self-check and a mock cross-check on your own code                             |
-| `/log-decision`       | Drafts the `CHANGELOG.md` entry from **your** words                            |
-
-**Topic skills** (`/hooks-review`, `/routing-review`, `/state-review`, `/query-review`, `/a11y-review`,
-`/composition-review`, `/forms-review`, `/perf-review`, `/rsc-review`, `/e2e-review`) are switched on per task
-in `.claude/settings.json` → `skillOverrides`. Turn on others for yourself in the git-ignored
-`.claude/settings.local.json`:
-
-```json
-{ "skillOverrides": { "a11y-review": "on" } }
+```sh
+pnpm dev --mode local
 ```
 
-Skills used for a step are noted in `CHANGELOG.md`. Assistants other than Claude Code read the same skills
-from `.agents/skills/`; the coaching rules are written into each skill, so they apply there too.
+Local fixture mode is useful for offline development and shows category emoji fallbacks because its
+products have no image URLs.
 
-## Browser MCP (Playwright, opt-in)
+### Commands
 
-Lets your assistant **open the running app** to inspect it — accessibility tree, console, network — so it can
-help you debug and explore role-based locators. It is **off until you enable it**, pinned to one version,
-headless, and configured with `--codegen none`.
+```sh
+pnpm dev          # start the development server
+pnpm build        # type-check and create the production build
+pnpm preview      # serve the production build locally
+pnpm test         # run unit and component tests
+pnpm coverage     # run tests with coverage
+pnpm e2e          # build, preview, and run Playwright tests
+pnpm e2e:ui       # Playwright UI mode
+pnpm lint         # Oxlint
+pnpm format       # check formatting with Oxfmt
+pnpm format:fix   # write formatting fixes
+pnpm verify:harness
+```
 
-- **Claude Code:** asks for approval the first time (`.mcp.json`).
-- **Cursor:** enable `playwright` under _Settings → MCP_ (`.cursor/mcp.json`).
-- **Codex:** shipped with `enabled = false`; run `codex -c mcp_servers.playwright.enabled=true` to opt in.
-- **VS Code / Copilot:** discovers `.mcp.json` in trusted workspaces; disable it for yourself via
-  _MCP: List Servers_.
+The first E2E run needs the Chromium browser:
 
-> It will **not write your E2E tests** — those are graded work. Playwright's test agents
-> (`npx playwright init-agents`: planner / generator / healer) are not allowed here, and the harness check
-> fails if their files appear.
+```sh
+pnpm exec playwright install chromium
+```
+
+## Data sources and offline behaviour
+
+`src/data/dataSource.ts` selects the repository:
+
+- **API** — default in both development and production.
+- **Local** — enabled explicitly with `pnpm dev --mode local`.
+
+The API adapter in `src/data/fake-api/`:
+
+- fetches `https://fakestoreapi.com/products`;
+- passes the request `AbortSignal` to `fetch`;
+- validates the response and every product payload;
+- maps API dollars to `priceCents` with `Math.round(price * 100)`;
+- maps the API image URL through the shared URL parser.
+
+The application does **not** silently replace a failed API request with local fixtures in production.
+Instead, the catalogue shows an error alert:
+
+- browser offline → `No internet connection. Check your connection and try again.`;
+- HTTP 429 → `Too many requests. Please try again later.`;
+- other network/HTTP failures → `Could not load products. Please try again later.`
+
+This means the deployed catalogue depends on FakeStore API being available. Local fixtures are retained for
+tests and for explicit local mode. E2E tests stub the API with `page.route` so the test suite stays
+deterministic and offline.
+
+## Architecture and state decisions
+
+```text
+src/
+  configs/      site metadata and asset paths
+  data/         ProductRepository port, local and FakeStore adapters
+  domain/       Product domain type
+  store/        Redux Toolkit slices, selectors, cart and theme storage
+  types/        shared value types such as parsed URLs
+  ui/           pages, features, common components, layout, theme
+e2e/            Playwright specs and API stub helper
+```
+
+### Why Redux Toolkit for products and cart
+
+Products and cart are domain data with frequent small changes. Redux Toolkit gives the project explicit
+actions, reducers, selectors, thunks with `AbortSignal` support, and the ability to subscribe to only the
+pieces of state a component needs. The catalogue does not subscribe to cart updates, and the cart summary
+does not subscribe to the product list.
+
+### Why React Context for the theme
+
+The theme is a global UI setting that changes rarely. It is a good fit for React Context, and it avoids
+putting presentation preference into the domain store. The provider value is memoized with `useMemo`.
+Feature 5 of the task also requires the theme switch to use the Context API.
+
+Cart data and cart persistence stay in the store. Theme state and theme persistence stay outside Redux.
+The only direct DOM write for the theme is `document.documentElement.dataset.theme` inside a `useEffect`.
+
+## Testing
+
+### Unit and component tests
+
+Vitest and React Testing Library cover:
+
+- store reducers and selectors;
+- the products thunk through `createAppStore` with an injected fake `ProductRepository`;
+- cart persistence and cart selectors;
+- components through roles, accessible names, clicks, and visible state;
+- theme provider, storage, system-preference fallback, toggle state, and the `useTheme` error outside a
+  provider;
+- FakeStore API DTO mapping, validation, HTTP failures, offline behaviour, and rate limiting.
+
+Tests isolate shared state with `localStorage.clear()`, `vi.unstubAllGlobals()`, and removal of
+`data-theme` where needed. Coverage thresholds are configured in `vite.config.ts`.
+
+### E2E tests
+
+Playwright covers:
+
+- adding a product and changing its quantity;
+- persistence of the cart after reload;
+- removing one item and clearing the cart;
+- theme toggling and theme persistence;
+- initial system-theme behaviour;
+- opening `/cart` directly against the local preview server.
+
+Playwright installs the API stub before navigation. Each test gets a fresh browser context, so
+`localStorage` starts empty. The specs use inline role-based locators and import constants from `src`.
+There is no page-object layer because the suite is small and role-based locators are readable.
+
+The direct `/cart` E2E test runs against `vite preview`, not against the GitHub Pages deployment. The
+Pages limitation described at the top remains.
+
+## Deployment and `/cart` limitation
+
+The project is deployed to GitHub Pages through the course workflow at:
+
+<https://vasilyeuuv.github.io/rs-react-2027/state-management/>
+
+The workflow builds with a module base path and the app derives the router `basename`, asset paths, and
+favicon from `import.meta.env.BASE_URL`.
+
+The shared course Pages workflow currently provides a root `404.html` SPA fallback only for the `routing`
+module. A build-level `404.html` inside the `state-management` module would not be at the pages site root,
+so it does not solve this module's deep links. As a result:
+
+- `/` and client-side navigation work;
+- `/cart` works as a client-side route;
+- direct `/cart` requests and reloads on the deployed Pages site return 404.
+
+For clean `/cart` deep links, this module would need a host with SPA rewrites (for example Netlify or
+Vercel) or a path-aware root fallback in the shared Pages workflow. Switching to `HashRouter` would make
+reloads work on static hosting but would change URLs to `/#/cart`.
+
+## Course workflow and AI coaching harness
+
+- Working branch: `state-management_VasilyeuUV`.
+- Pull request target: `state-management` — never `main`.
+- The repository retains the course's coaching contract in `AGENTS.md`, `CLAUDE.md`, and the
+  assistant-specific instruction files.
+- Every implementation decision is recorded in [`CHANGELOG.md`](./CHANGELOG.md).
+- `pnpm verify:harness` checks that the instruction files and `AI-COACH-RULES` blocks remain intact.
