@@ -48,8 +48,9 @@
 
   --product-card-min-width: 240px;
   --product-image-aspect-ratio: 4 / 3;
-  --product-title-min-height: 4.05em;
+  --product-image-fit-size: 92%;
   --product-image-hover-scale: 1.08;
+  --product-title-min-height: 4.05em;
 }
 
 :root[data-theme='light'] {

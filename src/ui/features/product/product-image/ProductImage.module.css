@@ -11,9 +11,9 @@
 
 .image {
   display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+  width: var(--product-image-fit-size, 92%);
+  height: var(--product-image-fit-size, 92%);
+  object-fit: contain;
 }
 
 .fallback {
