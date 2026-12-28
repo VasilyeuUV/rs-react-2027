@@ -14,7 +14,7 @@
  */
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { App } from './app/App.tsx';
+import { App } from './ui/app/App.tsx';
 import { Provider } from 'react-redux';
 import { createProductRepository } from './data/repository/createProductRepository';
 import { createAppStore } from './store/store';

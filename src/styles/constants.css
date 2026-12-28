@@ -2,15 +2,32 @@
   --color-bg: #ffffff;
   --color-text: #1f2937;
   --color-border: #e5e7eb;
+  --color-muted: #6b7280;
+  --color-surface-muted: #f3f4f6;
 
   --font-size-site-title: 1.25rem;
+  --font-size-page-title: 2rem;
+  --font-size-product-title: 1rem;
+  --font-size-product-category: 0.875rem;
+  --font-size-product-fallback: 3rem;
+
+  --icon-size: 1.5rem;
 
   --layout-padding-block: 1.5rem;
   --layout-padding-inline: 1rem;
   --layout-max-width: 1440px;
   --layout-gap: 1rem;
 
+  --product-card-min-width: 240px;
+  --product-image-aspect-ratio: 4 / 3;
+  --product-title-min-height: 4.05em;
+  --product-image-hover-scale: 1.08;
+
+  --radius-card: 12px;
+
+  --shadow-card-hover: 0 8px 24px rgb(0 0 0 / 18%);
+
   --space-sm: 0.5rem;
 
-  --icon-size: 1.5rem;
+  --transition-fast: 0.25s ease;
 }

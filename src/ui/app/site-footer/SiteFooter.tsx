@@ -1,5 +1,5 @@
 import styles from './SiteFooter.module.css';
-import { SITE } from '../siteConfig';
+import { SITE } from '../../../configs/siteConfig';
 
 export function SiteFooter() {
   return (

@@ -1,4 +1,4 @@
-import type { Url } from '../shared/types/url';
+import type { Url } from '../types/url-type/url';
 
 export interface Product {
   readonly id: number;
