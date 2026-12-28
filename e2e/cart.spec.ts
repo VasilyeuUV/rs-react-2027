@@ -4,6 +4,7 @@ import { SITE } from '../src/configs/siteConfig';
 import { PRODUCTS_FIXTURE } from '../src/data/local/products.fixture';
 import { CART_STORAGE_KEY } from '../src/store/cart-store/cartConstants';
 import { CART_UI_TEXT } from '../src/ui/features/cart/cartUiConstants';
+import { stubProductsApi } from './stubProductsApi';
 
 const product = PRODUCTS_FIXTURE[0];
 
@@ -48,4 +49,9 @@ test('removes one item and clears the cart', async ({ page }) => {
 
   await expect(page.getByText(CART_UI_TEXT.empty)).toBeVisible();
   await expect(page.getByRole('link', { name: /^Cart: 0/u })).toBeVisible();
+});
+
+test.beforeEach(async ({ page }) => {
+  await stubProductsApi(page);
+  await page.goto('/');
 });

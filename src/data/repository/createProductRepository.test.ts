@@ -8,4 +8,22 @@ describe('createProductRepository', () => {
 
     await expect(repository.getAll()).resolves.toBe(PRODUCTS_FIXTURE);
   });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('uses fetch for the API source', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: () => Promise.resolve([]),
+    } as Response);
+    vi.stubGlobal('fetch', fetchMock);
+
+    const repository = createProductRepository(DATA_SOURCE.api);
+
+    await expect(repository.getAll()).resolves.toEqual([]);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
 });
